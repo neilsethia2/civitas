@@ -111,9 +111,9 @@ describe("questions in the player's own words", () => {
 });
 
 describe("the courtroom service", () => {
-  it("lists three cases and tells nobody what the marking looks for", () => {
+  it("lists every case and tells nobody what the marking looks for", () => {
     const { cases } = handleCourt({ op: "list" }, env) as { cases: Listing[] };
-    expect(cases.map((c) => c.jurisdiction)).toEqual(["india", "uk", "us"]);
+    expect(cases.map((c) => c.jurisdiction)).toEqual(CASES.map((c) => c.jurisdiction));
     for (const c of CASES) {
       const text = JSON.stringify(open(c.id));
       for (const q of c.questions) expect(text, q.id).not.toContain(JSON.stringify(q.answer).slice(1, 60));

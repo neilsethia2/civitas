@@ -282,9 +282,11 @@ export function assess(c: Case, law: Law, start: CourtStart, state: CourtState):
   const fLines: MarkLine[] = [];
   const stated = work.facts.filter((f) => wordsOf(f.text).length >= 4);
   const backed = stated.filter((f) => f.cites.some((x) => seen.has(x)));
-  const backedShare = stated.length ? (backed.length / stated.length) * Math.min(1, stated.length / 5) : 0;
+  // The longer files have more in them to find.
+  const enough = c.documents.length > 5 ? 5 : 4;
+  const backedShare = stated.length ? (backed.length / stated.length) * Math.min(1, stated.length / enough) : 0;
   fLines.push({ got: backedShare === 1 ? 1 : backedShare > 0 ? 0.5 : 0, say: !stated.length ? "You found no facts." : backed.length === stated.length
-    ? `${stated.length === 1 ? "The one fact" : `All ${stated.length} facts`} you found ${stated.length === 1 ? "points" : "point"} to something in the record.${stated.length < 5 ? " A court would want a few more." : ""}`
+    ? `${stated.length === 1 ? "The one fact" : `All ${stated.length} facts`} you found ${stated.length === 1 ? "points" : "point"} to something in the record.${stated.length < enough ? " A court would want a few more." : ""}`
     : backed.length ? `${backed.length} of the ${stated.length} facts you found ${backed.length === 1 ? "points" : "point"} to something in the record. The rest are just said.` : "None of the facts you found points to anything in the record." });
   const main = c.issues.filter((i) => !i.relief);
   const allFacts = new Set(work.facts.flatMap((f) => f.cites));
@@ -297,7 +299,7 @@ export function assess(c: Case, law: Law, start: CourtStart, state: CourtState):
     return share;
   }));
   const caught = state.flags.filter((f) => f.why).length;
-  const caughtShare = Math.min(1, caught / 3);
+  const caughtShare = Math.min(1, caught / Math.min(3, c.contradictions.length - 1));
   fLines.push({ got: caughtShare === 1 ? 1 : caughtShare > 0 ? 0.5 : 0, say: caught ? `You caught ${caught} ${caught === 1 ? "place" : "places"} where the evidence contradicts itself. There ${c.contradictions.length === 1 ? "was 1" : `were ${c.contradictions.length}`} to find.` : "The evidence contradicts itself in several places and you didn't put any of them together." });
   const fShare = backedShare * 0.3 + evidenceShare * 0.45 + caughtShare * 0.25;
 
@@ -315,8 +317,8 @@ export function assess(c: Case, law: Law, start: CourtStart, state: CourtState):
       say: direct ? `You answered "${a.head}".` : tried ? `You replied to "${a.head}", but the marking couldn't find an answer to the heart of it. ${a.reply}` : inside ? `You touched on "${a.head}" but didn't answer it squarely.` : `You left "${a.head}" unanswered. ${a.reply}` });
     return got;
   }));
-  // Partly allowing a case means each side lost something. Dealing well with five of the eight is enough.
-  const aShare = losing.length === 2 ? Math.min(1, aMarks.reduce((a: number, b) => a + b, 0) / 5) : mean(aMarks);
+  // Partly allowing a case means each side lost something. Dealing well with five in eight is enough.
+  const aShare = losing.length === 2 ? Math.min(1, aMarks.reduce((a: number, b) => a + b, 0) / (aMarks.length * 0.625)) : mean(aMarks);
 
   /* does the end follow from the middle */
   const holds = new Map(main.map((i) => [i.id, by.get(i.id)!.map((f) => f.holds).filter((h): h is Holds => !!h)]));

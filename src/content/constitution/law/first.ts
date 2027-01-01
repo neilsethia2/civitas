@@ -1,5 +1,5 @@
-import type { Review, Source } from "../types";
-import type { Jurisdiction, Precedent, Provision } from "./types";
+import type { Review, Source } from "../../types";
+import type { Jurisdiction, Precedent, Provision } from "../types";
 
 /** Real law only. Each record was looked up on the date shown. None has been approved by a second person yet. */
 const checked: Review = { status: "source-checked", checkedOn: "2027-01-01", checkedBy: "Claude", approvedBy: null };
@@ -22,7 +22,7 @@ const coi = (n: string) => at(`constitutionofindia.net, Article ${n}`, COI[n]!, 
 const SCA = at("legislation.gov.uk, Senior Courts Act 1981, section 31", "https://www.legislation.gov.uk/ukpga/1981/54/section/31");
 const RULES = at("Legitquest, text of the 2017 Rules", "https://www.legitquest.com/act/temporary-suspension-of-telecom-services-public-emergency-or-public-safety-rules-2017/9F11", "secondary");
 
-export const PROVISIONS: Provision[] = [
+export const FIRST_PROVISIONS: Provision[] = [
   // India
   { id: "in-14", name: "Article 14", says: "The State must not deny anyone equality before the law or the equal protection of the laws.", reality: "real", source: coi("14") },
   { id: "in-19-1-a", name: "Article 19(1)(a)", says: "All citizens have the right to freedom of speech and expression.", reality: "real", source: coi("19") },
@@ -47,7 +47,7 @@ export const PROVISIONS: Provision[] = [
   { id: "us-2a", name: "Fourth Amendment", says: "The people are to be secure against unreasonable searches and seizures.", reality: "real", source: at("Cornell LII, Fourth Amendment", "https://www.law.cornell.edu/wex/fourth_amendment", "secondary") },
 ];
 
-export const PRECEDENTS: Precedent[] = [
+export const FIRST_PRECEDENTS: Precedent[] = [
   // ---------------------------------------------------------------- India
   {
     id: "bhasin", name: "Anuradha Bhasin v. Union of India", cite: "(2020) 3 SCC 637", court: "Supreme Court of India", year: 2020,
