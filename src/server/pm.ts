@@ -209,12 +209,13 @@ function find(x: string): Scenario {
   return sc;
 }
 
-export interface TermEnv { keeper: Keeper<TermSave>; seed: () => number }
+export interface TermEnv { keeper: Keeper<TermSave>; seed: () => number; requireApproval: boolean }
+const may = (x: Scenario, env: TermEnv) => x.review.status === "approved" || (!env.requireApproval && x.review.status === "source-checked");
 export function handleTerm(raw: unknown, env: TermEnv): { packs: Pack[] } | TermReply {
   const parsed = termRequest.safeParse(raw);
   if (!parsed.success) throw new Refusal("That request didn't make sense to the server.");
   const req = parsed.data;
-  if (req.op === "list") return { packs: SCENARIOS.map(packOf) };
+  if (req.op === "list") return { packs: SCENARIOS.filter((x) => may(x, env)).map(packOf) };
   if (req.op === "open") {
     const sc = find(req.scenario);
     if (new Set(req.aims).size !== 3 || req.aims.some((a) => !sc.aims.some((x) => x.id === a))) throw new Refusal("Choose three things to be judged by.");

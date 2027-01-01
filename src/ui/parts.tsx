@@ -1,11 +1,11 @@
 "use client";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { geoCircle, geoNaturalEarth1, geoPath } from "d3-geo";
 import type { Game } from "../content/games";
 import { levelFor, localDate, msToMidnight, streak } from "../engine/progress";
 import type { Mark } from "../engine/session";
 import { LAND } from "./land";
-import { Go } from "./platform";
+import { Go, usePlatform } from "./platform";
 import { INKS, totalXp, useMemory, useReady, type Emblem, type Entry, type Ink } from "./store";
 
 /* ---------- small helpers ---------- */
@@ -176,13 +176,21 @@ export function WorldMap({ entries }: { entries: Entry[] }) {
 
 /* ---------- the frame ---------- */
 
-const LINKS = [["/", "Home"], ["/who-said-it", "Who Said It?"], ["/constitution", "Constitution"], ["/detective", "Detective"], ["/prime-minister", "Prime Minister"], ["/notebook", "Notebook"], ["/profile", "Profile"]] as const;
+const LINKS = [["/", "Home"], ["/who-said-it", "Who Said It?"], ["/constitution", "Constitution"], ["/detective", "Detective"], ["/prime-minister", "Prime Minister"], ["/crisis-room", "Crisis Room"], ["/notebook", "Notebook"], ["/profile", "Profile"]] as const;
 
 export function Bar() {
   const m = useMemory();
   const ready = useReady();
   const today = useToday();
   const xp = totalXp(m);
+  const nav = useRef<HTMLElement>(null);
+  const { path } = usePlatform();
+  // On a phone the row of games is longer than the screen. Start it at the one you're in.
+  useEffect(() => {
+    const n = nav.current, at = LINKS.findIndex(([to]) => to !== "/" && path.startsWith(to));
+    const on = at < 0 ? null : n?.querySelectorAll<HTMLElement>("a")[at];
+    if (n && on) n.scrollLeft += on.getBoundingClientRect().left - n.getBoundingClientRect().left;
+  }, [path]);
   const days = today ? streak(m.played.filter((p) => p.kind === "daily").map((p) => p.date), today) : 0;
   return (
     <header className="bar">
@@ -190,7 +198,7 @@ export function Bar() {
         <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M4 11L14 4l10 7M6 11h16M8 11v11M14 11v11M20 11v11M4 24h20" fill="none" stroke="currentColor" strokeWidth="1.800" strokeLinejoin="round" strokeLinecap="round" /></svg>
         Civitas
       </Go>
-      <nav aria-label="Main">{LINKS.map(([to, name]) => <Go key={to} to={to}>{name}</Go>)}</nav>
+      <nav aria-label="Main" ref={nav}>{LINKS.map(([to, name]) => <Go key={to} to={to}>{name}</Go>)}</nav>
       <div className="standing">
         {ready && days > 1 && <span title="Days in a row">{plural(days, "day")} running</span>}
         {ready && <Go to="/profile" className="me" aria-label={`Level ${levelFor(xp).level}. Open your profile`}><Seal emblem={m.emblem} ink={m.ink} size={30} /><span>Level {levelFor(xp).level}</span></Go>}
@@ -212,7 +220,7 @@ export function Foot() {
 }
 
 /** Puts the player's choices on the page and frames a screen. `room` picks the surroundings. */
-export function Frame({ room, children }: { room: "chamber" | "reading" | "court" | "night" | "office"; children: ReactNode }) {
+export function Frame({ room, children }: { room: "chamber" | "reading" | "court" | "night" | "office" | "wall"; children: ReactNode }) {
   const { settings: s } = useMemory();
   useEffect(() => {
     const r = document.documentElement;

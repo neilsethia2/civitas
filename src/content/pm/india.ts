@@ -2,7 +2,7 @@
  * India from June 1991. The starting position and what followed are in the public record and are linked below.
  * Everybody who speaks here is invented. None of them stands for anyone who served in that government.
  */
-import { src } from "../constitution/write";
+import { checked, src } from "../constitution/write";
 import type { Scenario } from "./types";
 import { choice, fx } from "./write";
 
@@ -22,6 +22,7 @@ const ERA = src("Live History India, the reforms of 1991", "https://livehistoryi
 
 export const INDIA91: Scenario = {
   id: "india", country: "India", title: "Two weeks of imports", office: "Prime Minister of India", oath: "I will bear true faith and allegiance to the Constitution of India as by law established.",
+  review: checked,
   from: { year: 1991, month: 6 },
   line: "June 1991. There's enough foreign money in the bank to pay for about two weeks of imports, and you don't have a majority.",
   situation: [

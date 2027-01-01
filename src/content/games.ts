@@ -54,8 +54,8 @@ export const GAMES: Game[] = [
     name: "Crisis Room",
     line: "Represent one state, know things the others don't, and get a deal.",
     emblem: "compass",
-    open: false,
+    open: true,
     to: "/crisis-room",
-    state: "Fifth",
+    state: "Open",
   },
 ];

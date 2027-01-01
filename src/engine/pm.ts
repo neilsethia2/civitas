@@ -202,7 +202,7 @@ function turn(sc: Scenario, start: TermStart, s: TermState) {
   const p = was("prices");
 
   const jobs0 = s.n.jobs;
-  if (sc.gauges.some((x) => x.id === "jobs")) { const d = -0.95 * (g - 1.42) / 12; add(jobs0, g >= 1.5 ? "growing" : "stalling", d); }
+  if (sc.gauges.some((x) => x.id === "jobs")) { const d = -1.25 * (g - 1.42) / 12; add(jobs0, g >= 1.5 ? "growing" : "stalling", d); }
   const start0 = s.past.deficit[0]!;
   const interest = (was("debt") - s.past.debt[0]!) * (e.external ? 0.07 : 0.035);
   s.n.deficit = merge({ start: start0, cycle: -0.34 * (s.gap - e.gap) * (e.external ? 0.5 : 1), interest }, lv("deficit"));

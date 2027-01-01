@@ -6,6 +6,10 @@ import { DAILY_SETS } from "../src/content/who-said-it/sets";
 import { CASES } from "../src/content/constitution";
 import { PRECEDENTS, PROVISIONS } from "../src/content/constitution/law";
 
+import { INDIA91 } from "../src/content/pm/india";
+import { UK10 } from "../src/content/pm/uk";
+import { packOf } from "../src/server/pm";
+
 const day = (id: string) => { const n = DAILY_SETS.findIndex((s) => s.includes(id)); return n < 0 ? "practice only" : `day ${n + 1}`; };
 const approved = QUESTIONS.filter((q) => q.review.status === "approved").length;
 const body = QUESTIONS.map((q) => `## ${q.id}: ${q.answer}
@@ -96,3 +100,30 @@ History: ${c.learning.history.join(" ")}
 Ideas: ${c.learning.philosophy.join(" ")}
 `).join("\n")}`);
 console.log(`docs/legal-review.md: ${PRECEDENTS.length} judgments, ${CASES.length} cases`);
+
+const both = [INDIA91, UK10];
+writeFileSync("docs/simulator-review.md", `# Content review: The Prime Minister Simulator
+
+For somebody who knows the economics and politics of the period. Nobody has signed any of this off yet.
+
+${both.map((x) => `# ${x.country}, from ${x.from.month}/${x.from.year}
+
+## Starting figures
+
+${x.gauges.map((g) => `- [ ] **${g.name}**: ${g.start} ${g.unit}. ${g.source ? `[${g.source.title}](${g.source.url})` : "No source."} ${g.assumed ?? ""}`).join("\n")}
+
+## The model against the record
+
+| Reading | What happened | The model |
+| --- | --- | --- |
+${packOf(x).check.map((c) => `| [${c.label}](${c.source.url}) | ${c.was} | ${c.got.toFixed(1)} |`).join("\n")}
+
+## What was really done
+
+${x.measures.filter((m) => m.then).map((m) => `- [ ] **${m.title}.** ${m.then!.text}${m.then!.source ? ` ([${m.then!.source.title}](${m.then!.source.url}))` : " (no source)"}`).join("\n")}
+
+## Things that happened
+
+${x.happenings.filter((h) => h.source).map((h) => `- [ ] **${h.title}.** ${h.body} ([${h.source!.title}](${h.source!.url}))`).join("\n")}
+`).join("\n")}`);
+console.log("docs/simulator-review.md: 2 countries");

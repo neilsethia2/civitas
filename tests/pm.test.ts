@@ -123,7 +123,7 @@ describe("the choices matter", () => {
 });
 
 describe("the simulator's service", () => {
-  const env = { keeper: signedKeeper<TermSave>("s", "pm"), seed: () => 5 };
+  const env = { keeper: signedKeeper<TermSave>("s", "pm"), seed: () => 5, requireApproval: false };
   const send = (r: unknown) => handleTerm(r, env) as TermReply;
   const open = { op: "open", scenario: "india", length: 12, aims: ["pay", "prices", "last"], cabinet: {}, shocks: "history" };
   it("plays a year and reports on it", () => {

@@ -1,5 +1,5 @@
 /** What a country in the simulator is made of. Everything a player reads is written here. Nothing here is a real person's words. */
-import type { Source } from "../types";
+import type { Review, Source } from "../types";
 
 export type Ind = "growth" | "prices" | "jobs" | "deficit" | "debt" | "reserves" | "rupee" | "rate" | "yield" | "approval" | "allies" | "party" | "services" | "poverty" | "lenders";
 /** Things an effect can push that nobody sees as a number of their own. */
@@ -118,4 +118,5 @@ export interface Scenario {
   historyEvents: Record<string, string>;
   outturn: { label: string; ind: Ind; month: number; was: number; source: Source; /** Average over the year up to the month, or the reading in it. */ year?: boolean; near: number }[];
   unresolved: { when: (l: Look) => boolean; say: string }[];
+  review: Review;
 }

@@ -4,6 +4,8 @@ import { createContext, useContext, type AnchorHTMLAttributes } from "react";
 import type { CourtReply, CourtRequest, Listing, Reading } from "../server/court";
 import type { ProbeListing, ProbeReply, ProbeRequest } from "../server/detective";
 import type { Pack, TermReply, TermRequest } from "../server/pm";
+import type { CrisisReply, CrisisRequest, Dossier } from "../server/crisis";
+import type { Deal } from "../engine/crisis";
 import type { Request, Today, View } from "../server/service";
 
 export interface Api {
@@ -23,6 +25,11 @@ export interface TermApi {
   (r: Extract<TermRequest, { op: "list" }>): Promise<{ packs: Pack[] }>;
   (r: Exclude<TermRequest, { op: "list" }>): Promise<TermReply>;
 }
+export interface CrisisApi {
+  (r: Extract<CrisisRequest, { op: "list" }>): Promise<{ crises: Dossier[] }>;
+  (r: Extract<CrisisRequest, { op: "read" }>): Promise<{ deal: Deal }>;
+  (r: Exclude<CrisisRequest, { op: "list" | "read" }>): Promise<CrisisReply>;
+}
 export interface Platform {
   path: string;
   href: (path: string) => string;
@@ -31,6 +38,7 @@ export interface Platform {
   court: CourtApi;
   probe: ProbeApi;
   term: TermApi;
+  crisis: CrisisApi;
   preview: boolean;
 }
 export const PlatformContext = createContext<Platform | null>(null);

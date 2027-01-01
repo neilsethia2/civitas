@@ -71,7 +71,7 @@ export function Home() {
         <WorldMap entries={entries} />
         <div className="hero-words">
           <h1>Five games about how power works</h1>
-          <p>Govern a country, argue a case, settle a crisis, follow the paper trail. They open one at a time. Two are ready.</p>
+          <p>Govern a country, argue a case, settle a crisis, follow the paper trail. All five are open.</p>
           <p className="map-key">{ready && placed > 0
             ? `${placed === 1 ? "One quotation, pinned where it was" : `${placed} quotations, each pinned where it was`} first said. Tap a pin. The shading is where it's night right now.`
             : "Every quotation you meet gets pinned here, where it was first said. The shading is where it's night right now."}</p>
@@ -274,7 +274,7 @@ export function Profile() {
         <li key={s.c}><span>{CATEGORIES[s.c]}</span><div><i style={{ width: `${(s.right / s.met) * 100}%` }} /></div><b className="fig">{s.right}/{s.met}</b></li>))}</ul></>}
 
       <h2>Achievements</h2>
-      <ul className="badges">{achievements(m.played, met, m.sittings).map((a) => (
+      <ul className="badges">{achievements(m.played, met, m.sittings, m).map((a) => (
         <li key={a.id} className={a.have >= a.need ? "won" : ""}><MarkIcon mark={a.have >= a.need ? "clean" : null} /><div><b>{a.name}</b><p>{a.how}</p></div><span className="fig">{a.have}/{a.need}</span></li>))}</ul>
 
       {m.played.length > 0 && <><h2>Lately</h2><ul className="past">{[...m.played].reverse().slice(0, 10).map((p, i) => (
@@ -329,6 +329,11 @@ export function Sources() {
       <p>The people, places and papers in each case are invented, and so are a few of the Acts and by-laws. Those are marked as invented in the case file. The constitutions, the other statutes and every judgment in the library are real. Each one links to where it was looked up, under Law in the case file.</p>
       <p>They were checked against published judgments, official texts and reliable reports of them. Several were read in extract and not from first page to last, and no lawyer has gone through them yet. That has to happen before this opens to the public.</p>
       <p>Your writing is marked by fixed rules that look for particular points. No AI reads it.</p>
+      <h2>The Prime Minister Simulator</h2>
+      <p>India in June 1991 and the United Kingdom in May 2010 begin with the real figures, and with what was really done afterwards. Each one links to where it was looked up. A few couldn't be traced, and those say so when you open the number. The ministers and everyone else who speaks are invented.</p>
+      <p>What each decision does to each number is our own judgement. To keep it honest we ran the real decisions through the model, and the page before you take office prints what it got next to what happened. It's for seeing how things pull on each other. It can't tell you what would really have happened.</p>
+      <h2>Political Detective and Crisis Room</h2>
+      <p>All of it is invented: the countries, the towns, the people, the companies and every document. If a name belongs to somebody real, that's an accident. The studies and statistics in the papers are invented too, so please don't quote them.</p>
       <h2>Who Said It?</h2>
       <p className="lead">Every quotation in Who Said It? is real, or is labelled as one people get wrong.</p>
       <p>Each was looked up in a source before it went in: a transcript, a debate record, a treaty text or the printed book where one could be found, and a reliable account of it where one couldn't. The source is printed with the answer so you can check it yourself.</p>

@@ -67,6 +67,13 @@ test("set up a practice round", async ({ page }) => {
   await expect(page.locator(".stamp b")).toHaveText("0");
 });
 
+test("the front page fills the window", async ({ page }) => {
+  for (const path of ["/", "/who-said-it", "/notebook", "/profile", "/constitution", "/detective", "/prime-minister", "/crisis-room"]) {
+    await page.goto(path);
+    expect(await page.locator(".room").evaluate((e) => e.getBoundingClientRect().width), path).toBeGreaterThan((page.viewportSize()!.width) - 20);
+  }
+});
+
 test("choices stick, and nothing overflows sideways", async ({ page }) => {
   await page.goto("/preferences");
   await page.getByText("After dark").click();

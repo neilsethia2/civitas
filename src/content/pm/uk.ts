@@ -2,7 +2,7 @@
  * Britain from May 2010. The starting position and what followed are in the public record and are linked below.
  * Everybody who speaks here is invented. None of them stands for anyone who served in that government.
  */
-import { src } from "../constitution/write";
+import { checked, src } from "../constitution/write";
 import type { Scenario } from "./types";
 import { choice, fx } from "./write";
 
@@ -23,6 +23,7 @@ const FIVE = src("International Business Times, five years of coalition", "https
 
 export const UK10: Scenario = {
   id: "uk", country: "United Kingdom", title: "Nobody won", office: "Prime Minister of the United Kingdom", oath: "There's no oath for this one. The Queen asks if you can form a government, and you say that you can.",
+  review: checked,
   from: { year: 2010, month: 5 },
   line: "May 2010. The first hung parliament in thirty-six years, and a government that borrows a pound for every four it spends.",
   situation: [
@@ -316,13 +317,13 @@ export const UK10: Scenario = {
   historyEvents: { ireland: "lend", students: "police", oil: "scrap", libya: "lead", avresult: "gloat", hacking: "judge", riots: "back", eurocrisis: "veto", snow: "blame", olympics: "army", scotland: "yes", pasty: "drop", downgrade: "shrug", qe: "sign" },
   outturn: [
     { label: "Inflation, September 2011", ind: "prices", month: 16, was: 5.2, source: NOV11, near: 1 },
-    { label: "Unemployment, autumn 2011", ind: "jobs", month: 17, was: 8.3, source: ELMR, near: 0.5 },
+    { label: "Unemployment, autumn 2011", ind: "jobs", month: 17, was: 8.3, source: ELMR, near: 0.6 },
     { label: "Growth, 2011", ind: "growth", month: 19, was: 1.6, source: PDB, year: true, near: 0.9 },
     { label: "Inflation, March 2012", ind: "prices", month: 22, was: 3.5, source: MAY12, near: 1.1 },
     { label: "Growth, 2012", ind: "growth", month: 31, was: 0.7, source: PDB, year: true, near: 0.9 },
     { label: "Deficit, 2012-13", ind: "deficit", month: 34, was: 6.9, source: PSF, near: 1.2 },
     { label: "Growth, 2013", ind: "growth", month: 43, was: 1.7, source: PDB, year: true, near: 0.9 },
-    { label: "Unemployment, autumn 2014", ind: "jobs", month: 54, was: 5.8, source: PDB, near: 1.5 },
+    { label: "Unemployment, autumn 2014", ind: "jobs", month: 54, was: 5.8, source: PDB, near: 1.2 },
     { label: "Debt, March 2015", ind: "debt", month: 58, was: 80.4, source: PSF15, near: 5 },
   ],
   unresolved: [

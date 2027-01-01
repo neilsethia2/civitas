@@ -70,7 +70,33 @@ Who wins is never scored. `tests/fixtures/judgments.ts` holds careful judgments 
 
 The limit of this: the rules see whether a point was dealt with, not how well. Somebody who stuffed in the right words would score. The result page says so. An AI marker, when there is one, should take over that half, with these rules kept as a floor.
 
-## Adding the next game
+## The investigation
+
+`src/content/detective` has the types, the short forms in `write.ts` and one file a case. A question to a contact is matched by its ideas, costs days, and may bring a paper with it. The board, the timeline and the report live in the browser until the report is filed. What's true, which links hold and which papers were a distraction are sent only after that. Saying more than the papers show costs more marks than saying less.
+
+## The simulator
+
+`src/content/pm` has one file a country. A paper's effects are written in a short form that `write.ts` reads: `fx("approval -4 @0/2:12 l! | why")` is approval down four, starting now, taking two months to arrive, lasting twelve, likely.
+
+- Every number is kept as a sum of causes, so the screen can always say what's pushing it. Nothing moves a number without a name attached.
+- The economy in `src/engine/pm.ts` is small on purpose: growth, prices, deficit, debt, jobs, reserves and confidence pull on each other with fixed weights.
+- `history`, `historyTalks` and `historyEvents` hold what was really done. The tests replay them and compare with `outturn`. The same table is printed for players.
+- Effects are our judgement. Starting figures are sourced, or say `assumed`.
+- Votes are counted bloc by bloc. A bill is voted on when the month ends.
+- Papers say who in cabinet is for and against, and what the officials expect with how sure they are. Delayed and hidden effects aren't in what the browser gets.
+
+## The crisis
+
+`src/content/crisis` has one file a crisis. Each delegation has a number for what every setting of every clause is worth to it, a few things it will never sign, and a total that it needs. What it needs moves with trust, tension, what it's been shown, whether you've sat down with it, and whether you broke your word. That arithmetic is `judge` in `src/engine/crisis.ts`. The words around it are written by hand.
+
+- A seat is only ever sent its own brief and its own papers. Another seat's numbers never leave the server, only whether it likes, could live with, dislikes or won't have each line of a draft.
+- A message is read for a secret, a threat, a clause and a setting, in that order, by the same matcher as the courtroom. If nothing fits it costs nothing.
+- On the fifth day the crisis turns one way or the other, worked out from tension and average trust.
+- Showing a delegation the proof of what it's hiding makes it easier to deal with. Some settings can't be proposed until you've found the paper that makes sense of them.
+- The years afterwards are base figures plus what each clause does to them, with a bad third year. The story is a list of lines with conditions.
+- To tune one, change `floor` and run the tests. They try every possible draft from every seat.
+
+## Adding another game
 
 Content types and records in `src/content/<game>`, rules in `src/engine` with tests, a service in `src/server`, a route in `src/app/api`, screens in `src/ui/screens`, add its path to `src/ui/parts.tsx` and `preview/main.tsx`, then set `open: true` in `src/content/games.ts`.
 

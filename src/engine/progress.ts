@@ -92,7 +92,13 @@ export interface Achievement {
   need: number;
 }
 
-export function achievements(played: readonly Played[], met: readonly Met[], sittings: readonly Sitting[] = []): Achievement[] {
+/** What's been finished in the later games. */
+export interface Finished {
+  filed: readonly { caseId: string; score: number }[];
+  served: readonly { scenario: string; met: number; fell: boolean }[];
+  settled: readonly { crisis: string; seat: string; score: number; signed: boolean }[];
+}
+export function achievements(played: readonly Played[], met: readonly Met[], sittings: readonly Sitting[] = [], done: Finished = { filed: [], served: [], settled: [] }): Achievement[] {
   const dailies = played.filter((p) => p.kind === "daily");
   const clean = met.filter((m) => m.best === "clean").length;
   const passed = new Set(sittings.filter((s) => s.score >= 80 && s.role !== "researcher").map((s) => s.jurisdiction));
@@ -107,6 +113,12 @@ export function achievements(played: readonly Played[], met: readonly Met[], sit
     { id: "bench", name: "First Sitting", how: "Hand down a judgment", have: judged.size, need: 1 },
     { id: "both", name: "Both Sides of the Room", how: "Judge a case, and argue the same one", have: argued ? 1 : 0, need: 1 },
     { id: "scholar", name: "Constitutional Scholar", how: "Score 80 or more in India, the UK and the US", have: passed.size, need: 3 },
+    { id: "paper", name: "On the Record", how: "File a report worth 80 or more", have: done.filed.some((f) => f.score >= 80) ? 1 : 0, need: 1 },
+    { id: "files", name: "Empty In-Tray", how: "File a report on all eight investigations", have: new Set(done.filed.map((f) => f.caseId)).size, need: 8 },
+    { id: "term", name: "Still Standing", how: "Get to the end of a term without falling", have: done.served.some((s) => !s.fell) ? 1 : 0, need: 1 },
+    { id: "word", name: "As Promised", how: "Finish a term having done all three things you said you would", have: done.served.some((s) => s.met === 3) ? 1 : 0, need: 1 },
+    { id: "treaty", name: "Ink on Paper", how: "Get an agreement signed in the Crisis Room", have: done.settled.some((s) => s.signed) ? 1 : 0, need: 1 },
+    { id: "chairs", name: "Every Chair", how: "Settle one crisis from all four seats", have: Math.max(0, ...[...new Set(done.settled.map((s) => s.crisis))].map((c) => new Set(done.settled.filter((s) => s.crisis === c && s.signed).map((s) => s.seat)).size)), need: 4 },
     { id: "historian", name: "Political Historian", how: "Get a hundred questions right without a hint", have: clean, need: 100 },
   ].map((a) => ({ ...a, have: Math.min(a.have, a.need) }));
 }

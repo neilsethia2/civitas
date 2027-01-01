@@ -132,7 +132,7 @@ export function House({ pack, view, act, busy, look }: Room) {
   return (
     <div>
       <h2 className="room-title">Parliament</h2>
-      {live.length === 0 && <><div className="chamber"><Arc pack={pack} chamber={0} /><p className="caption">The {pack.lower}. Your side is filled in. Nothing of yours is before it.</p></div><button className="btn line" onClick={() => look.room("papers")}>Find something to bring in</button></>}
+      {live.length === 0 && <><div className="benches"><Arc pack={pack} chamber={0} /><p className="caption">The {pack.lower}. Your side is filled in. Nothing of yours is before it.</p></div><button className="btn line" onClick={() => look.room("papers")}>Find something to bring in</button></>}
       {live.map((b) => <Bill key={b.measure} b={b} {...{ pack, view, act, busy }} />)}
       <h3>Who's who in the {pack.lower}</h3>
       <ul className="blocs">{pack.blocs.map((b) => { const w = view.blocs[b.id]!; return <li key={b.id}><span><b>{b.name}</b>{b.yours ? "" : w > 66 ? "Friendly" : w > 52 ? "Open to you" : w > 40 ? "Cool" : w > 25 ? "Against you" : "Would like you gone"}</span><span className="fig">{b.seats[0]}</span></li>; })}</ul>
@@ -147,7 +147,7 @@ function Bill({ b, pack, act, busy }: Omit<Office, "view"> & { b: BillView; view
   return (
     <section className="letter bill"><h3>{b.title}</h3>
       {b.held > 0 ? <p>The {pack.upper} threw it out. It becomes law without them in {plural(b.held, "month")}.</p> : <>
-        <div className="chamber"><Arc pack={pack} chamber={b.stage === 1 ? 1 : 0} by={b.count?.by} /><p className="count"><b className="fig">{b.count?.ayes}</b> ayes, <b className="fig">{b.count?.noes}</b> noes, by the whips' count</p><p className="caption">{b.house}, at the end of this month. {b.count?.need} {close ? "It's close enough that a bad lunch could settle it." : ""}</p></div>
+        <div className="benches"><Arc pack={pack} chamber={b.stage === 1 ? 1 : 0} by={b.count?.by} /><p className="count"><b className="fig">{b.count?.ayes}</b> ayes, <b className="fig">{b.count?.noes}</b> noes, by the whips' count</p><p className="caption">{b.house}, at the end of this month. {b.count?.need} {close ? "It's close enough that a bad lunch could settle it." : ""}</p></div>
         {(give.length > 0 || b.given.length > 0) && <div className="gives"><p className="caption">What you could give them for it</p>{b.given.map((g) => <p key={g} className="given">Agreed: {p.give.find((x) => x.id === g)!.text}</p>)}{give.map((g) => <button key={g.id} className="btn line" disabled={busy} onClick={() => void act({ t: "give", measure: b.measure, concession: g.id })}>{g.text}<small>for {pack.blocs.find((x) => x.id === g.to)!.name}</small></button>)}</div>}
       </>}
     </section>

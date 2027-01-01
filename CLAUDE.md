@@ -1,7 +1,6 @@
 # Civitas
 
-Political games platform, built one game at a time. Neil plays each game before the next one starts.
-Order: Who Said It? (done), Constitution Challenge (done, 23 cases, waiting for Neil's verdict), Political Detective, Prime Minister Simulator, Crisis Room.
+Political games platform. All five games are built: Who Said It?, Constitution Challenge (23 cases), Political Detective (8 files), Prime Minister Simulator (India 1991, UK 2010), Crisis Room (4 crises). Neil is playing all five and will send feedback on them together.
 
 Read `docs/architecture.md` before changing anything. The full design specification is a Claude Doc:
 https://claude.ai/artifact/H7Hq1UyKe1kN4NZ8RRuH64
@@ -10,6 +9,8 @@ https://claude.ai/artifact/H7Hq1UyKe1kN4NZ8RRuH64
 - Never invent a quotation, case, date or source. Mark new records `source-checked` at most. Only a second person can approve.
 - Excerpts stay under fifteen words.
 - Keep `src/engine` free of React, Next and the clock.
-- After changing questions, cases or law, run `npm run content:review`.
+- After changing questions, cases, law or simulator figures, run `npm run content:review`.
 - A case must be winnable by either side. Add a model judgment for each result to `tests/fixtures/more`. Shelve it under a subject in `themes.ts`.
+- After changing the simulator, `tests/pm.test.ts` replays the real decisions and checks the model against the record. Don't widen a `near` to make it pass without saying so.
+- A crisis must be winnable from every seat in both branches, and not by accident on the first day. The tests check both.
 - Before pushing: `npm test && npm run build && npm run check:leaks && npm run test:e2e`.
