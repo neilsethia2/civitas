@@ -16,7 +16,7 @@ writeFileSync("preview/dist/index.html", `<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <title>Civitas</title>
-<meta name="claude:search" content="Civitas, a political games platform, with its first game playable: Who Said It?, a daily quotation quiz. Players read five real political quotations a day and type who said them, where or why, with hints, a score out of 500, a practice mode, a notebook and a world map that fills with pins. Navy home page, ivory reading room.">
+<meta name="claude:search" content="Civitas, a political games platform with two games playable. Who Said It?: five real political quotations a day, typed answers, hints, practice mode, notebook and world map. The Constitution Challenge: three fictional court cases in India, the UK and the US built on real judgments, played as judge, counsel or researcher, with a case file, witnesses, a hearing and a marked written judgment.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..600&display=swap">
