@@ -2,6 +2,7 @@
 /** The few things that differ between the website and the single-page preview. */
 import { createContext, useContext, type AnchorHTMLAttributes } from "react";
 import type { CourtReply, CourtRequest, Listing, Reading } from "../server/court";
+import type { ProbeListing, ProbeReply, ProbeRequest } from "../server/detective";
 import type { Request, Today, View } from "../server/service";
 
 export interface Api {
@@ -13,12 +14,17 @@ export interface CourtApi {
   (r: Extract<CourtRequest, { op: "read" }>): Promise<Reading>;
   (r: Extract<CourtRequest, { op: "open" | "resume" | "act" }>): Promise<CourtReply>;
 }
+export interface ProbeApi {
+  (r: Extract<ProbeRequest, { op: "list" }>): Promise<{ cases: ProbeListing[] }>;
+  (r: Exclude<ProbeRequest, { op: "list" }>): Promise<ProbeReply>;
+}
 export interface Platform {
   path: string;
   href: (path: string) => string;
   go: (path: string) => void;
   api: Api;
   court: CourtApi;
+  probe: ProbeApi;
   preview: boolean;
 }
 export const PlatformContext = createContext<Platform | null>(null);

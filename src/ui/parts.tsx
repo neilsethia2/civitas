@@ -153,7 +153,7 @@ export function WorldMap({ entries }: { entries: Entry[] }) {
     <div className="map">
       <svg viewBox="20 24 960 440" role="group" aria-label={`World map. ${pins.length ? `${plural(pins.length, "place")} pinned.` : "Nothing pinned yet."}`}>
         <path d={LAND} className="land" />
-        {night && <path d={night} className="night" />}
+        {night && <path d={night} className="dusk" />}
         {pins.map((p) => (
           <g key={p.place} className={open.includes(p) ? "pin on" : "pin"} transform={`translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`}
             role="button" tabIndex={0} aria-label={`${p.place}, ${plural(p.entries.length, "quotation")}`}
@@ -176,7 +176,7 @@ export function WorldMap({ entries }: { entries: Entry[] }) {
 
 /* ---------- the frame ---------- */
 
-const LINKS = [["/", "Home"], ["/who-said-it", "Who Said It?"], ["/constitution", "Constitution"], ["/notebook", "Notebook"], ["/profile", "Profile"]] as const;
+const LINKS = [["/", "Home"], ["/who-said-it", "Who Said It?"], ["/constitution", "Constitution"], ["/detective", "Detective"], ["/notebook", "Notebook"], ["/profile", "Profile"]] as const;
 
 export function Bar() {
   const m = useMemory();
@@ -212,7 +212,7 @@ export function Foot() {
 }
 
 /** Puts the player's choices on the page and frames a screen. `room` picks the surroundings. */
-export function Frame({ room, children }: { room: "chamber" | "reading" | "court"; children: ReactNode }) {
+export function Frame({ room, children }: { room: "chamber" | "reading" | "court" | "night"; children: ReactNode }) {
   const { settings: s } = useMemory();
   useEffect(() => {
     const r = document.documentElement;

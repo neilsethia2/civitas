@@ -4,7 +4,9 @@ import { useSyncExternalStore } from "react";
 import type { Memo, Work } from "../engine/court";
 import { XP, type Played, type Sitting } from "../engine/progress";
 import type { Mark } from "../engine/session";
+import type { Report } from "../engine/detective";
 import type { CourtView } from "../server/court";
+import type { ProbeView } from "../server/detective";
 import type { Reveal, View } from "../server/service";
 
 export const EMBLEMS = ["column", "laurel", "key", "lamp", "ship", "owl", "star", "quill"] as const;
@@ -48,6 +50,16 @@ export interface OpenCase {
 export const BLANK_FINDING = { question: "", text: "", holds: null, provisions: [], precedents: [], cites: [] };
 export const BLANK_WORK: Work = { facts: [{ text: "", cites: [] }], findings: [BLANK_FINDING], replies: {}, outcome: null, remedies: [], order: "", reflection: "" };
 export const BLANK_MEMO: Memo = { picks: [], advice: "" };
+/** Everything on the detective's desk. Most of it goes into the report. Where the cards sit is the player's own business. */
+export interface NightDesk extends Report {
+  pins: string[];
+  at: Record<string, { x: number; y: number }>;
+  notes: { id: string; text: string }[];
+}
+export interface OpenProbe { token: string; view: ProbeView; desk: NightDesk }
+/** An investigation that was filed. */
+export interface Filed { caseId: string; chair: string; score: number; xp: number; date: string }
+export const BLANK_DESK: NightDesk = { tags: {}, sorted: {}, links: [], line: [], findings: [], others: "", gaps: "", pins: [], at: {}, notes: [] };
 export interface Memory {
   v: 1;
   name: string;
@@ -59,12 +71,14 @@ export interface Memory {
   active: Record<string, Saved>;
   cases: Record<string, OpenCase>;
   sittings: Sitting[];
+  probes: Record<string, OpenProbe>;
+  filed: Filed[];
 }
 
 export const BLANK: Memory = {
   v: 1, name: "", emblem: "owl", ink: "gold",
   settings: { look: "auto", size: "normal", lettering: "book", motion: "auto", sound: false, volume: 0.5 },
-  played: [], notebook: {}, active: {}, cases: {}, sittings: [],
+  played: [], notebook: {}, active: {}, cases: {}, sittings: [], probes: {}, filed: [],
 };
 
 const KEY = "civitas.v1";
@@ -146,6 +160,10 @@ export const onCase = (id: string, fn: (c: OpenCase) => OpenCase) =>
 export const openCase = (id: string, c: OpenCase) => change((m) => ({ ...m, cases: { ...m.cases, [id]: c } }));
 export const closeCase = (id: string) =>
   change((m) => { const cases = { ...m.cases }; delete cases[id]; return { ...m, cases }; });
-export const totalXp = (m: Memory) => [...m.played, ...m.sittings].reduce((n, p) => n + p.xp, 0);
+export const onProbe = (id: string, fn: (p: OpenProbe) => OpenProbe) =>
+  change((m) => (m.probes[id] ? { ...m, probes: { ...m.probes, [id]: fn(m.probes[id]) } } : m));
+export const openProbe = (id: string, p: OpenProbe) => change((m) => ({ ...m, probes: { ...m.probes, [id]: p } }));
+export const closeProbe = (id: string) => change((m) => { const probes = { ...m.probes }; delete probes[id]; return { ...m, probes }; });
+export const totalXp = (m: Memory) => [...m.played, ...m.sittings, ...m.filed].reduce((n, p) => n + p.xp, 0);
 export const setSetting = <K extends keyof Settings>(k: K, v: Settings[K]) =>
   change((m) => ({ ...m, settings: { ...m.settings, [k]: v } }));

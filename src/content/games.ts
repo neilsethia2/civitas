@@ -34,11 +34,11 @@ export const GAMES: Game[] = [
   {
     id: "detective",
     name: "Political Detective",
-    line: "Twenty documents, several liars, and a board to pin it all on.",
+    line: "A folder of papers, a few days, and a board to pin it all on.",
     emblem: "thread",
-    open: false,
+    open: true,
     to: "/detective",
-    state: "Next",
+    state: "Open",
   },
   {
     id: "prime-minister",
