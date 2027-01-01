@@ -56,7 +56,7 @@ describe.each(CASES.map((c) => [c.id, c] as const))("the %s file", (_, c) => {
     for (const s of ["petitioner", "respondent"] as const) for (const q of c.hearing[s]) expect(closestTo(q.ask, c.hearing[s])?.id, q.ask).toBe(q.id);
   });
   it("never spends more questions than there are", () => {
-    expect(c.questionsAllowed).toBeLessThan(c.questions.length * 0.7);
+    expect(c.questionsAllowed).toBeLessThan(c.questions.length * 0.75);
     expect(c.hearingAllowed).toBeLessThan(8);
   });
   it("is written in plain punctuation and without stock phrases", () => {

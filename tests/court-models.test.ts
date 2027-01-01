@@ -3,9 +3,10 @@ import { describe, expect, it } from "vitest";
 import { CASES, lawOf } from "@/content/constitution";
 import { assess, replayCourt } from "@/engine/court";
 import { before, write, type Model } from "./fixtures/more/model";
+import { UK_MODELS } from "./fixtures/more/uk";
 import { US_MODELS } from "./fixtures/more/us";
 
-const MODELS: Record<string, Model> = { ...US_MODELS };
+const MODELS: Record<string, Model> = { ...US_MODELS, ...UK_MODELS };
 const FIRST = ["kharsal", "saltmere", "marchetti"]; // these are in court.test.ts
 
 describe("model judgments", () => {
