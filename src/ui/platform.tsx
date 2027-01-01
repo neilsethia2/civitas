@@ -3,6 +3,7 @@
 import { createContext, useContext, type AnchorHTMLAttributes } from "react";
 import type { CourtReply, CourtRequest, Listing, Reading } from "../server/court";
 import type { ProbeListing, ProbeReply, ProbeRequest } from "../server/detective";
+import type { Pack, TermReply, TermRequest } from "../server/pm";
 import type { Request, Today, View } from "../server/service";
 
 export interface Api {
@@ -18,6 +19,10 @@ export interface ProbeApi {
   (r: Extract<ProbeRequest, { op: "list" }>): Promise<{ cases: ProbeListing[] }>;
   (r: Exclude<ProbeRequest, { op: "list" }>): Promise<ProbeReply>;
 }
+export interface TermApi {
+  (r: Extract<TermRequest, { op: "list" }>): Promise<{ packs: Pack[] }>;
+  (r: Exclude<TermRequest, { op: "list" }>): Promise<TermReply>;
+}
 export interface Platform {
   path: string;
   href: (path: string) => string;
@@ -25,6 +30,7 @@ export interface Platform {
   api: Api;
   court: CourtApi;
   probe: ProbeApi;
+  term: TermApi;
   preview: boolean;
 }
 export const PlatformContext = createContext<Platform | null>(null);

@@ -5,11 +5,14 @@ import { localDate } from "../src/engine/progress";
 import { handleCourt, type CourtSave } from "../src/server/court";
 import { handle, type Keeper } from "../src/server/service";
 import { Frame } from "../src/ui/parts";
+import { handleTerm, type TermSave } from "../src/server/pm";
 import { handleProbe, type ProbeSave } from "../src/server/detective";
-import { PlatformContext, type Api, type CourtApi, type Platform, type ProbeApi } from "../src/ui/platform";
+import { PlatformContext, type Api, type CourtApi, type Platform, type ProbeApi, type TermApi } from "../src/ui/platform";
 import { Home, Notebook, Practice, Preferences, Profile, Sources, WhoSaidIt } from "../src/ui/screens/pages";
 import { CasePage } from "../src/ui/screens/court/case";
 import { Library } from "../src/ui/screens/court/library";
+import { Countries } from "../src/ui/screens/pm/countries";
+import { TermPage } from "../src/ui/screens/pm/term";
 import { Files } from "../src/ui/screens/detective/files";
 import { ProbePage } from "../src/ui/screens/detective/case";
 import { Daily } from "../src/ui/screens/play";
@@ -18,6 +21,7 @@ const keeperFor = <T,>(): Keeper<T> => ({ seal: (s) => JSON.stringify(s), open: 
 const keeper = keeperFor<never>() as Keeper;
 const court = (async (request: unknown) => handleCourt(request, { keeper: keeperFor<CourtSave>(), requireApproval: false })) as unknown as CourtApi;
 const probe = (async (request: unknown) => handleProbe(request, { keeper: keeperFor<ProbeSave>(), requireApproval: false })) as unknown as ProbeApi;
+const term = (async (request: unknown) => handleTerm(request, { keeper: keeperFor<TermSave>(), seed: () => Math.floor(Math.random() * 2 ** 31) })) as unknown as TermApi;
 const api = (async (request: unknown) =>
   handle(request, { keeper, serverDate: localDate(new Date()), random: Math.random, requireApproval: false })) as unknown as Api;
 
@@ -26,7 +30,7 @@ function fromHash(hash: string): string {
   const name = hash.replace(/^#/, "");
   if (!name || name === "home") return "/";
   const day = /^daily-(\d{4}-\d{2}-\d{2})$/.exec(name);
-  const room = /^(constitution|detective)-([a-z]+)$/.exec(name);
+  const room = /^(constitution|detective|prime-minister)-([a-z]+)$/.exec(name);
   return day ? `/daily/${day[1]}` : room ? `/${room[1]}/${room[2]}` : `/${name}`;
 }
 
@@ -34,7 +38,9 @@ function Screen({ path }: { path: string }) {
   if (path.startsWith("/daily/")) return <Daily date={path.slice(7)} />;
   if (path.startsWith("/constitution/")) return <CasePage id={path.slice(14)} />;
   if (path.startsWith("/detective/")) return <ProbePage id={path.slice(11)} />;
+  if (path.startsWith("/prime-minister/")) return <TermPage id={path.slice(16)} />;
   switch (path) {
+    case "/prime-minister": return <Countries />;
     case "/detective": return <Files />;
     case "/constitution": return <Library />;
     case "/who-said-it": return <WhoSaidIt />;
@@ -55,8 +61,8 @@ function App() {
     addEventListener("hashchange", read);
     return () => removeEventListener("hashchange", read);
   }, []);
-  const platform = useMemo<Platform>(() => ({ path, href: toHash, go: (p) => { location.hash = toHash(p); }, api, court, probe, preview: true }), [path]);
+  const platform = useMemo<Platform>(() => ({ path, href: toHash, go: (p) => { location.hash = toHash(p); }, api, court, probe, term, preview: true }), [path]);
   const known = ["/who-said-it", "/practice", "/notebook", "/profile", "/preferences", "/sources"].includes(path) || path.startsWith("/daily");
-  return <PlatformContext.Provider value={platform}><Frame room={path.startsWith("/constitution") ? "court" : path.startsWith("/detective") ? "night" : known ? "reading" : "chamber"}><Screen key={path} path={path} /></Frame></PlatformContext.Provider>;
+  return <PlatformContext.Provider value={platform}><Frame room={path.startsWith("/constitution") ? "court" : path.startsWith("/detective") ? "night" : path.startsWith("/prime-minister") ? "office" : known ? "reading" : "chamber"}><Screen key={path} path={path} /></Frame></PlatformContext.Provider>;
 }
 createRoot(document.getElementById("root")!).render(<App />);

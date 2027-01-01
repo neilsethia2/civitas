@@ -1,7 +1,7 @@
 "use client";
 import { usePathname, useRouter } from "next/navigation";
 import { useMemo, type ReactNode } from "react";
-import { PlatformContext, type Api, type CourtApi, type Platform, type ProbeApi } from "@/ui/platform";
+import { PlatformContext, type Api, type CourtApi, type Platform, type ProbeApi, type TermApi } from "@/ui/platform";
 
 const sendTo = (path: string) => async (request: unknown) => {
   let response: Response;
@@ -17,10 +17,11 @@ const sendTo = (path: string) => async (request: unknown) => {
 const api = sendTo("/api/who-said-it") as Api;
 const court = sendTo("/api/constitution") as CourtApi;
 const probe = sendTo("/api/detective") as ProbeApi;
+const term = sendTo("/api/prime-minister") as TermApi;
 
 export function Providers({ children }: { children: ReactNode }) {
   const path = usePathname();
   const router = useRouter();
-  const value = useMemo<Platform>(() => ({ path, href: (p) => p, go: (p) => router.push(p), api, court, probe, preview: false }), [path, router]);
+  const value = useMemo<Platform>(() => ({ path, href: (p) => p, go: (p) => router.push(p), api, court, probe, term, preview: false }), [path, router]);
   return <PlatformContext.Provider value={value}>{children}</PlatformContext.Provider>;
 }

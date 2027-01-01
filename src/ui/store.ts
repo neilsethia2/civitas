@@ -7,6 +7,7 @@ import type { Mark } from "../engine/session";
 import type { Report } from "../engine/detective";
 import type { CourtView } from "../server/court";
 import type { ProbeView } from "../server/detective";
+import type { TermView } from "../server/pm";
 import type { Reveal, View } from "../server/service";
 
 export const EMBLEMS = ["column", "laurel", "key", "lamp", "ship", "owl", "star", "quill"] as const;
@@ -59,6 +60,9 @@ export interface NightDesk extends Report {
 export interface OpenProbe { token: string; view: ProbeView; desk: NightDesk }
 /** An investigation that was filed. */
 export interface Filed { caseId: string; chair: string; score: number; xp: number; date: string }
+export interface OpenTerm { token: string; view: TermView; name: string }
+/** A government that came to an end. */
+export interface Served { scenario: string; months: number; met: number; fell: boolean; xp: number; date: string }
 export const BLANK_DESK: NightDesk = { tags: {}, sorted: {}, links: [], line: [], findings: [], others: "", gaps: "", pins: [], at: {}, notes: [] };
 export interface Memory {
   v: 1;
@@ -73,12 +77,14 @@ export interface Memory {
   sittings: Sitting[];
   probes: Record<string, OpenProbe>;
   filed: Filed[];
+  terms: Record<string, OpenTerm>;
+  served: Served[];
 }
 
 export const BLANK: Memory = {
   v: 1, name: "", emblem: "owl", ink: "gold",
   settings: { look: "auto", size: "normal", lettering: "book", motion: "auto", sound: false, volume: 0.5 },
-  played: [], notebook: {}, active: {}, cases: {}, sittings: [], probes: {}, filed: [],
+  played: [], notebook: {}, active: {}, cases: {}, sittings: [], probes: {}, filed: [], terms: {}, served: [],
 };
 
 const KEY = "civitas.v1";
@@ -164,6 +170,10 @@ export const onProbe = (id: string, fn: (p: OpenProbe) => OpenProbe) =>
   change((m) => (m.probes[id] ? { ...m, probes: { ...m.probes, [id]: fn(m.probes[id]) } } : m));
 export const openProbe = (id: string, p: OpenProbe) => change((m) => ({ ...m, probes: { ...m.probes, [id]: p } }));
 export const closeProbe = (id: string) => change((m) => { const probes = { ...m.probes }; delete probes[id]; return { ...m, probes }; });
-export const totalXp = (m: Memory) => [...m.played, ...m.sittings, ...m.filed].reduce((n, p) => n + p.xp, 0);
+export const onTerm = (id: string, fn: (t: OpenTerm) => OpenTerm) =>
+  change((m) => (m.terms[id] ? { ...m, terms: { ...m.terms, [id]: fn(m.terms[id]) } } : m));
+export const openTerm = (id: string, t: OpenTerm) => change((m) => ({ ...m, terms: { ...m.terms, [id]: t } }));
+export const closeTerm = (id: string) => change((m) => { const terms = { ...m.terms }; delete terms[id]; return { ...m, terms }; });
+export const totalXp = (m: Memory) => [...m.played, ...m.sittings, ...m.filed, ...m.served].reduce((n, p) => n + p.xp, 0);
 export const setSetting = <K extends keyof Settings>(k: K, v: Settings[K]) =>
   change((m) => ({ ...m, settings: { ...m.settings, [k]: v } }));

@@ -5,6 +5,8 @@ import { join } from "node:path";
 const needles = ["Evelyn Beatrice Hall", "Hindustan Socialist Republican Association", "Olympe de Gouges", "Dadabhai Naoroji", "wsi-0",
   // The Constitution Challenge: an unasked answer, a contradiction, a line from a closing panel, and a marking idea.
   "discussed over the telephone", "looking at a detention", "worried about losing one", "strongest fact in the petitioners", "It sets out the four steps", "Ambedkar used in the Assembly", "least restrictive",
+  // The simulator: things that have not happened yet.
+  "A tyre burst on one of the vans", "They come from Egypt", "Roads and power stations were the easiest",
   "photographs of Singapore", "the others good to see it", "under active consideration"];
 const walk = (d) => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : [p]; });
 const files = walk(".next/static").filter((f) => /\.(js|css|json|txt|html)$/.test(f));

@@ -45,9 +45,9 @@ export const GAMES: Game[] = [
     name: "The Prime Minister Simulator",
     line: "Run a country month by month and live with what you signed.",
     emblem: "lectern",
-    open: false,
+    open: true,
     to: "/prime-minister",
-    state: "Fourth",
+    state: "Open",
   },
   {
     id: "crisis-room",

@@ -176,7 +176,7 @@ export function WorldMap({ entries }: { entries: Entry[] }) {
 
 /* ---------- the frame ---------- */
 
-const LINKS = [["/", "Home"], ["/who-said-it", "Who Said It?"], ["/constitution", "Constitution"], ["/detective", "Detective"], ["/notebook", "Notebook"], ["/profile", "Profile"]] as const;
+const LINKS = [["/", "Home"], ["/who-said-it", "Who Said It?"], ["/constitution", "Constitution"], ["/detective", "Detective"], ["/prime-minister", "Prime Minister"], ["/notebook", "Notebook"], ["/profile", "Profile"]] as const;
 
 export function Bar() {
   const m = useMemory();
@@ -212,7 +212,7 @@ export function Foot() {
 }
 
 /** Puts the player's choices on the page and frames a screen. `room` picks the surroundings. */
-export function Frame({ room, children }: { room: "chamber" | "reading" | "court" | "night"; children: ReactNode }) {
+export function Frame({ room, children }: { room: "chamber" | "reading" | "court" | "night" | "office"; children: ReactNode }) {
   const { settings: s } = useMemory();
   useEffect(() => {
     const r = document.documentElement;
