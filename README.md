@@ -1,0 +1,48 @@
+# Civitas
+
+Five games about how power works, on one platform. They open one at a time.
+
+| Game | State |
+| --- | --- |
+| Who Said It? | Playable |
+| The Constitution Challenge | Next |
+| Political Detective | Planned |
+| The Prime Minister Simulator | Planned |
+| Crisis Room | Planned |
+
+## Run it
+
+You need Node 20 or later.
+
+```
+npm install
+npm run dev
+```
+
+Open http://localhost:3000. There's nothing to configure for local play.
+
+## Put it online
+
+Import the repository at vercel.com/new and add one environment variable, `CIVITAS_SESSION_SECRET`, set to any long random string (`openssl rand -base64 32` makes one). Without it the site loads but won't start a game, and it says so.
+
+Set `CIVITAS_REQUIRE_APPROVAL=true` before a public launch. It hides every question that hasn't been approved by a second person, which today is all of them.
+
+## What works and what doesn't yet
+
+Working: the daily five, practice with settings, past days, notebook, map, XP, levels, run, achievements, appearance and sound settings, on phone and desktop.
+
+Not built yet: accounts, leaderboards and friends. Progress is saved in the player's own browser. The database for those is written and tested in `supabase/migrations`, but nothing is connected to it. Accounts for under-18s also need a parental consent step first.
+
+The pool has 35 questions, 30 of them in the daily rotation, so the daily sets repeat every six days. The target for launch is 200.
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `npm test` | Rules, content, service and database tests |
+| `npm run test:e2e` | Plays the game in a real browser (run `npm run build` first) |
+| `npm run check:leaks` | Makes sure no answers reach the browser (after a build) |
+| `npm run content:review` | Rebuilds the review sheet. It contains every answer |
+| `npm run preview` | Builds the whole site as one HTML file, for trying without a server |
+
+How it fits together: [docs/architecture.md](docs/architecture.md).

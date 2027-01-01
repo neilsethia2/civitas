@@ -1,0 +1,39 @@
+"use client";
+/** The few things that differ between the website and the single-page preview. */
+import { createContext, useContext, type AnchorHTMLAttributes } from "react";
+import type { Request, Today, View } from "../server/service";
+
+export interface Api {
+  (r: Extract<Request, { op: "today" }>): Promise<Today>;
+  (r: Exclude<Request, { op: "today" }>): Promise<{ token: string; view: View }>;
+}
+export interface Platform {
+  path: string;
+  href: (path: string) => string;
+  go: (path: string) => void;
+  api: Api;
+  preview: boolean;
+}
+export const PlatformContext = createContext<Platform | null>(null);
+export function usePlatform(): Platform {
+  const p = useContext(PlatformContext);
+  if (!p) throw new Error("PlatformContext is missing");
+  return p;
+}
+
+export function Go({ to, onClick, ...rest }: { to: string } & AnchorHTMLAttributes<HTMLAnchorElement>) {
+  const { href, go, path } = usePlatform();
+  return (
+    <a
+      href={href(to)}
+      aria-current={path === to ? "page" : undefined}
+      onClick={(e) => {
+        onClick?.(e);
+        if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+        e.preventDefault();
+        go(to);
+      }}
+      {...rest}
+    />
+  );
+}
