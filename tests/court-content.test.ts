@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { themeOf } from "@/content/constitution/themes";
 import { CASES, lawOf } from "@/content/constitution";
 import { JURISDICTIONS, PRECEDENTS, PROVISIONS } from "@/content/constitution/law";
 import { closestTo, readQuestion } from "@/engine/court";
@@ -67,4 +68,9 @@ describe.each(CASES.map((c) => [c.id, c] as const))("the %s file", (_, c) => {
       expect(s, `${c.id}${at}`).not.toMatch(/not (just|only|merely) .{3,60}, (but|it'?s)/i);
     }
   });
+});
+
+describe("the shelf", () => {
+  it("has a subject for every case", () => expect(CASES.filter((c) => !themeOf(c.id)).map((c) => c.id)).toEqual([]));
+  it("gives no two cases the same name", () => expect(new Set(CASES.map((c) => c.short)).size).toBe(CASES.length));
 });

@@ -43,7 +43,7 @@ The day changes at the player's own midnight. The server accepts a date up to on
 
 ## The courtroom
 
-Content is in `src/content/constitution`: `law.ts` holds real provisions and judgments, `cases/` holds the three invented cases. Fields marked "kept back" in `types.ts` never leave the server before judgment.
+Content is in `src/content/constitution`: `law/` holds real provisions and judgments by country, `cases/` holds the invented cases. The first three are long and written out in full. The twenty in `cases/more` use the short forms in `write.ts` and have a model judgment for each result in `tests/fixtures/more`. `themes.ts` says which subject a case is shelved under. Fields marked "kept back" in `types.ts` never leave the server before judgment.
 
 - Every paragraph of a paper has an id (`d3.4` is paper 3, paragraph 4). So does every answer once it has been asked for. Citations and contradictions are pairs of those ids.
 - A question typed in the player's own words is matched to the bank by the ideas in it (`src/engine/ideas.ts`). If nothing fits, it costs nothing and the player is told so.

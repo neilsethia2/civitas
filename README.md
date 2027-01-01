@@ -31,13 +31,13 @@ Set `CIVITAS_REQUIRE_APPROVAL=true` before a public launch. It hides every quest
 
 Working: the daily five, practice with settings, past days, notebook, map, XP, levels, run, achievements, appearance and sound settings, on phone and desktop.
 
-The Constitution Challenge has three cases (India, the UK and the US), each playable as the judge, either side's counsel or a researcher.
+The Constitution Challenge has 23 cases (nine from India, seven from the UK, seven from the US), each playable as the judge, either side's counsel or a researcher.
 
 Not built yet: accounts, leaderboards and friends. Progress is saved in the player's own browser. The database for those is written and tested in `supabase/migrations`, but nothing is connected to it. Accounts for under-18s also need a parental consent step first.
 
 The pool has 35 questions, 30 of them in the daily rotation, so the daily sets repeat every six days. The target for launch is 200.
 
-The law in the three cases was checked against published sources but no lawyer has reviewed it. [docs/legal-review.md](docs/legal-review.md) is the list for whoever does. It gives away the marking.
+The law in the cases was checked against published sources but no lawyer has reviewed it. [docs/legal-review.md](docs/legal-review.md) is the list for whoever does. It gives away the marking.
 
 ## Commands
 

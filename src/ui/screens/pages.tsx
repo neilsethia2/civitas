@@ -326,7 +326,7 @@ export function Sources() {
     <div className="page prose">
       <h1>Where it all comes from</h1>
       <h2>The Constitution Challenge</h2>
-      <p>The people, places and papers in each case are invented, and so is the 2014 Act in the British one. The constitutions, the other statutes and every judgment in the library are real. Each one links to where it was looked up, under Law in the case file.</p>
+      <p>The people, places and papers in each case are invented, and so are a few of the Acts and by-laws. Those are marked as invented in the case file. The constitutions, the other statutes and every judgment in the library are real. Each one links to where it was looked up, under Law in the case file.</p>
       <p>They were checked against published judgments, official texts and reliable reports of them. Several were read in extract and not from first page to last, and no lawyer has gone through them yet. That has to happen before this opens to the public.</p>
       <p>Your writing is marked by fixed rules that look for particular points. No AI reads it.</p>
       <h2>Who Said It?</h2>

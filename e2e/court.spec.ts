@@ -105,11 +105,25 @@ test("write a memo for the judge", async ({ page }) => {
 });
 
 test("nothing spills sideways", async ({ page }) => {
-  for (const id of ["kharsal", "saltmere", "marchetti"]) {
+  for (const id of ["kharsal", "saltmere", "marchetti", "delacroix", "marlow", "wahi"]) {
     await open(page, id, /^The judge$/);
     for (const tab of ["Papers", "Arguments", "Law", "Notes"]) {
       await page.getByRole("tab", { name: tab }).click();
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${id} ${tab}`).toBeLessThanOrEqual(0);
     }
   }
+});
+
+test("find a case on the shelf", async ({ page }) => {
+  await page.goto("/constitution");
+  await expect(page.getByText("23 cases.")).toBeVisible();
+  await page.getByText("UK", { exact: true }).click();
+  await expect(page.getByText(/^7 of 23 cases/)).toBeVisible();
+  await expect(page.getByRole("link", { name: /Five libraries/ })).toBeVisible();
+  await page.getByLabel("About").selectOption("power");
+  await expect(page.getByText(/^2 of 23 cases/)).toBeVisible();
+  await page.getByRole("button", { name: "Pick one for me" }).click();
+  await expect(page.getByRole("button", { name: "Open the file" })).toBeVisible();
+  await page.goBack();
+  await expect(page.getByText(/^2 of 23 cases/)).toBeVisible();
 });
