@@ -9,7 +9,7 @@ import {
 } from "../parts";
 import { Go, usePlatform } from "../platform";
 import { play } from "../sound";
-import { BLANK, canSave, change, drop, EMBLEMS, INKS, setSetting, useMemory, useReady, type Ink } from "../store";
+import { BLANK, canSave, change, drop, EMBLEMS, INKS, setSetting, totalXp, useMemory, useReady, type Ink } from "../store";
 import { About, PracticeTable } from "./play";
 
 const LAUNCH = "2027-01-01";
@@ -71,7 +71,7 @@ export function Home() {
         <WorldMap entries={entries} />
         <div className="hero-words">
           <h1>Five games about how power works</h1>
-          <p>Govern a country, argue a case, settle a crisis, follow the paper trail. They open one at a time. The first is ready.</p>
+          <p>Govern a country, argue a case, settle a crisis, follow the paper trail. They open one at a time. Two are ready.</p>
           <p className="map-key">{ready && placed > 0
             ? `${placed === 1 ? "One quotation, pinned where it was" : `${placed} quotations, each pinned where it was`} first said. Tap a pin. The shading is where it's night right now.`
             : "Every quotation you meet gets pinned here, where it was first said. The shading is where it's night right now."}</p>
@@ -83,7 +83,7 @@ export function Home() {
         <ul>
           {GAMES.map((g) => {
             const body = <><GameEmblem name={g.emblem} /><div><h3>{g.name}</h3><p>{g.line}</p></div><span className="state">{g.open ? "Play" : g.state}</span></>;
-            return <li key={g.id} className={g.open ? "open" : ""}>{g.open ? <Go to="/who-said-it">{body}</Go> : <div>{body}</div>}</li>;
+            return <li key={g.id} className={g.open ? "open" : ""}>{g.open ? <Go to={g.to}>{body}</Go> : <div>{body}</div>}</li>;
           })}
         </ul>
       </section>
@@ -236,7 +236,7 @@ export function Profile() {
   const ready = useReady();
   const today = useToday();
   if (!ready) return <div className="wait"><span className="bone" /></div>;
-  const xp = m.played.reduce((n, p) => n + p.xp, 0);
+  const xp = totalXp(m);
   const lv = levelFor(xp);
   const daily = m.played.filter((p) => p.kind === "daily");
   const dates = daily.map((p) => p.date);
@@ -274,7 +274,7 @@ export function Profile() {
         <li key={s.c}><span>{CATEGORIES[s.c]}</span><div><i style={{ width: `${(s.right / s.met) * 100}%` }} /></div><b className="fig">{s.right}/{s.met}</b></li>))}</ul></>}
 
       <h2>Achievements</h2>
-      <ul className="badges">{achievements(m.played, met).map((a) => (
+      <ul className="badges">{achievements(m.played, met, m.sittings).map((a) => (
         <li key={a.id} className={a.have >= a.need ? "won" : ""}><MarkIcon mark={a.have >= a.need ? "clean" : null} /><div><b>{a.name}</b><p>{a.how}</p></div><span className="fig">{a.have}/{a.need}</span></li>))}</ul>
 
       {m.played.length > 0 && <><h2>Lately</h2><ul className="past">{[...m.played].reverse().slice(0, 10).map((p, i) => (
@@ -324,7 +324,12 @@ export function Sources() {
   const met = Object.values(notebook).sort((a, b) => a.reveal.answer.localeCompare(b.reveal.answer));
   return (
     <div className="page prose">
-      <h1>Where the quotations come from</h1>
+      <h1>Where it all comes from</h1>
+      <h2>The Constitution Challenge</h2>
+      <p>The people, places and papers in each case are invented, and so is the 2014 Act in the British one. The constitutions, the other statutes and every judgment in the library are real. Each one links to where it was looked up, under Law in the case file.</p>
+      <p>They were checked against published judgments, official texts and reliable reports of them. Several were read in extract and not from first page to last, and no lawyer has gone through them yet. That has to happen before this opens to the public.</p>
+      <p>Your writing is marked by fixed rules that look for particular points. No AI reads it.</p>
+      <h2>Who Said It?</h2>
       <p className="lead">Every quotation in Who Said It? is real, or is labelled as one people get wrong.</p>
       <p>Each was looked up in a source before it went in: a transcript, a debate record, a treaty text or the printed book where one could be found, and a reliable account of it where one couldn't. The source is printed with the answer so you can check it yourself.</p>
       <p>{card ? `There are ${card.poolSize} questions. ${card.approved === 0 ? "None has been signed off by a second person yet, which has to happen before this opens to the public." : `${card.approved} ${card.approved === 1 ? "has" : "have"} been signed off by a second person.`}` : ""}</p>

@@ -1,0 +1,266 @@
+import type { Case } from "../types";
+
+/** Fictional facts, people, places and Act. The judgments and the Senior Courts Act are real. */
+export const UK: Case = {
+  id: "saltmere",
+  jurisdiction: "uk",
+  court: "High Court of Justice, King's Bench Division, Administrative Court",
+  title: "R (Ashby and others) v Secretary of State for Coastal Communities",
+  short: "The houses at Saltmere Gap",
+  number: "AC-2024-LON-000731",
+  heard: "July 2024",
+  area: "Prerogative power, Acts of Parliament",
+  question: "Parliament promised people losing their homes to the sea the full value of those homes. A minister has replaced that with a grant of £28,000. Can he?",
+  minutes: 45,
+  difficulty: "Hard",
+  intro: [
+    "Saltmere Gap is a row of bungalows on a cliff in the east of England. The cliff is going. Since 2014 there has been an Act of Parliament which says that once your house is certified as at risk, the government must pay you what it would have been worth without the erosion.",
+    "In March 2024 the Secretary of State told the Commons that the Act had become too expensive. He didn't ask Parliament to repeal it. He set up a fund of his own, offered people a grant of up to £28,000 towards moving, and told his officials to stop work on claims under the Act.",
+    "Forty-one households were waiting. Three of them have brought this claim.",
+  ],
+  names: {
+    petitioner: "the claimants", respondent: "the Secretary of State",
+    petitionerCounsel: "Ms Miriam Oyelaran KC", respondentCounsel: "Sir Julian Fairweather KC",
+  },
+  calls: { petitioner: "Claimants' counsel", respondent: "Counsel for the minister", allow: "Claim allowed", part: "Claim allowed in part", dismiss: "Claim dismissed", judgment: "Approved judgment" },
+  parties: [
+    { name: "Dorothy Ashby", about: "Retired school cook, 74. Her bungalow was certified in June 2023 and valued at £212,000." },
+    { name: "Two other households", about: "Both certified in 2023, both waiting for payment. One has a garden that ends eleven metres from the edge." },
+    { name: "Secretary of State for Coastal Communities", about: "The Rt Hon Neville Strand MP. The defendant." },
+    { name: "Eastmarsh District Council", about: "Issues the certificates. An interested party, neutral on the law." },
+  ],
+  chronology: [
+    { when: "July 2014", what: "The Coastal Homes (Relocation) Act is passed. It comes into force the next April." },
+    { when: "2015 to 2023", what: "118 households are paid, at an average of £194,000." },
+    { when: "9 June 2023", what: "Mrs Ashby's home is certified as at risk." },
+    { when: "2 February 2024", what: "Officials send the minister a submission with three options." },
+    { when: "14 March 2024", what: "The minister announces the Coastal Transition Fund in a written statement." },
+    { when: "20 March 2024", what: "Officials are told to stop processing claims under section 3." },
+    { when: "2 April 2024", what: "Mrs Ashby gets a letter offering her £28,000." },
+    { when: "11 June 2024", what: "The claim is issued." },
+  ],
+  documents: [
+    {
+      id: "d1", name: "Coastal Homes (Relocation) Act 2014, extracts", from: "Fictional statute", date: "In force from 6 April 2015", note: "This Act is invented for the case. Treat it as law here and nowhere else.",
+      body: [
+        "Section 1(1). This Act has effect for the purpose of enabling persons whose homes are at risk from coastal erosion to relocate without financial loss.",
+        "Section 3(1). Where a dwelling has been certified under section 2, the Secretary of State shall pay to the owner a sum equal to the value the dwelling would have had if it were not at risk.",
+        "Section 3(4). A payment under this section shall be made within twelve months of the date of the certificate.",
+        "Section 7(1). The Secretary of State may by regulations made by statutory instrument amend the basis on which value is assessed. (2) Regulations under this section may not be made unless a draft has been laid before, and approved by a resolution of, each House of Parliament.",
+        "Section 9. Nothing in this Act affects any power of the Secretary of State to provide financial or other assistance to persons affected by coastal erosion.",
+      ],
+    },
+    {
+      id: "d2", name: "Written ministerial statement", from: "The Rt Hon Neville Strand MP", date: "14 March 2024",
+      body: [
+        "Since 2015 the Government has supported 118 households to move away from eroding coastline. I pay tribute to the local authorities who have made this possible.",
+        "The cost of the current arrangements has risen sharply and is no longer affordable. I am therefore today launching the Coastal Transition Fund, which will offer eligible households a grant of up to £28,000 towards the costs of relocation.",
+        "The Fund replaces the current arrangements with immediate effect. It will reach more households, more quickly. Applications in progress will be considered under the new Fund.",
+      ],
+    },
+    {
+      id: "d3", name: "Submission to the Secretary of State", from: "Director, Coastal Policy", date: "2 February 2024", note: "Official, sensitive. Disclosed in these proceedings.",
+      body: [
+        "Issue: section 3 payments are forecast at £61m over the next three years against a budget of £22m. 41 certified households are awaiting payment. A further 300 or so are likely to be certified by 2030.",
+        "Option A: seek approval of section 7 regulations to change the basis of valuation. This would need a vote in both Houses. Our assessment is that it would be contentious and might not pass before the summer.",
+        "Option B: introduce a Bill to repeal or amend the 2014 Act. There is no space in the legislative programme this session.",
+        "Option C: launch a new scheme under common law powers and wind down section 3. This can be done without a vote. Legal advisers consider that there is a significant risk of a successful challenge.",
+        "Recommendation: Option A. You have indicated a preference for Option C.",
+      ],
+    },
+    {
+      id: "d4", name: "Witness statement of Dorothy Ashby", from: "First claimant", date: "4 June 2024",
+      body: [
+        "I have lived at 6 Cliff Row since 1981. My husband built the porch. When we bought it there were two fields and a lane between us and the sea. Now there is the lane.",
+        "The council certified the house on 9 June 2023. The woman who came said I would have the money within a year because that was the law. I put a deposit of £4,000 on a flat in Eastmarsh on the strength of it.",
+        "On 2 April I had a letter offering me £28,000. The flat is £189,000. I lost the deposit in May. I don't know where the Secretary of State thinks I can move to for £28,000.",
+      ],
+    },
+    {
+      id: "d5", name: "Witness statement of Gareth Pell", from: "Director, Coastal Policy, for the Secretary of State", date: "28 June 2024",
+      body: [
+        "The Secretary of State considered carefully the position of households already certified and concluded that the Fund offered them fair and timely support.",
+        "The Department's view is that section 3 remains on the statute book and that nothing has been done to repeal it. The Secretary of State has chosen to prioritise a different form of assistance, as section 9 permits.",
+        "The Fund has paid 64 households in its first three months. In the same period a year earlier the 2014 Act scheme paid nine.",
+        "There was no realistic prospect of obtaining parliamentary approval for changes within the time available.",
+      ],
+    },
+    {
+      id: "d6", look: "screen", name: "Email to the casework team", from: "Deputy Director, Casework", date: "20 March 2024, 09:12", note: "Disclosed in these proceedings.",
+      body: [
+        "All, following the WMS please pause all work on section 3 claims with immediate effect. That includes the 41 already certified. Do not issue any further valuations.",
+        "If claimants ring to ask about timescales, the line is that the scheme has been replaced and they are welcome to apply to the Fund. Please don't get drawn on whether the Act still applies.",
+      ],
+    },
+    {
+      id: "d7", name: "Hansard, House of Commons, committee stage of the 2014 Bill", from: "Fictional debate", date: "19 May 2014",
+      body: [
+        "Mr Strand, then a backbencher, asked what was to stop a future government from simply deciding that it could not afford to pay.",
+        "The Minister replied that the word in clause 3 was shall, and that it had been chosen with some care. If a future government wished to pay less it would have to come back to the House and say so.",
+        "On what is now section 9, the Minister said that it was there so that councils and the Department could go on helping with removal costs and the like, over and above the payment.",
+      ],
+    },
+  ],
+  arguments: {
+    petitioner: [
+      { id: "p1", head: "The Act says shall", body: "Section 3 doesn't give the minister a choice. Certified house, twelve months, full value. He can think that's too generous. Lots of people thought so in 2014, and they lost the vote.", met: ["shall", "duty", "section 3", "must pay", "obligat*", "mandatory", "no choice", "discretion"], reply: "Section 3 is a duty. Any judgment for the minister had to explain why he was free not to perform it." },
+      { id: "p2", head: "This is Fire Brigades Union all over again", body: "A minister with a statutory scheme he found too dear, who brought in a cheaper one of his own. The House of Lords said no in 1995. And there the scheme hadn't even been started. This one has been running for nine years.", met: ["fire brigades", "fbu", "1995", "cheaper", "own scheme", "not in force", "never started", "commenc*"], reply: "Fire Brigades Union is the closest case there is. It needed to be followed or told apart." },
+      { id: "p3", head: "Parliament gave him a way to do it and he didn't use it", body: "Section 7 lets him change the valuation if both Houses agree. His own officials recommended it. He went round it because he thought he might lose.", met: ["section 7", "regulations", "both houses", "vote", "option a", "option c", "approval", "resolution"], reply: "The section 7 route, and the reason the minister gave for not taking it, had to be dealt with." },
+      { id: "p4", head: "People had already relied on it", body: "Forty-one families had their certificates. Mrs Ashby put down a deposit because an official told her what the law was. The official was right.", met: ["certif*", "41", "forty one", "deposit", "accrued", "relied", "reliance", "already", "ashby", "expect*"], reply: "The households already certified were in a stronger position than anyone who came later. The judgment needed to notice them." },
+    ],
+    respondent: [
+      { id: "r1", head: "Section 9 says he can", body: "The Act itself says that nothing in it affects any power to give other assistance. Parliament foresaw that there might be another scheme. {court}, it is rather hard to say the statute has displaced a power which the statute says in terms it leaves alone.", met: ["section 9", "saving", "other assistance", "over and above", "in addition", "supplement*", "nothing in this act", "affects any power", "removal costs"], reply: "Section 9 is the minister's best point. It had to be read and given some meaning." },
+      { id: "r2", head: "Governments have to live within a budget", body: "Sixty-one million against twenty-two. The money has to come from flood walls or from somewhere. That's a political choice about spending, and courts aren't elected to make it.", met: ["budget", "money", "afford*", "cost*", "61m", "22m", "million", "resources", "spending", "political", "expens*"], reply: "The cost was real. The judgment needed to say why affordability does or doesn't change a duty." },
+      { id: "r3", head: "The Act is still there", body: "Nobody has repealed section 3. Work on those claims is paused while the Department deals with a larger number of people, faster. It paid sixty-four in three months, against nine.", met: ["pause*", "repeal*", "still in force", "statute book", "in substance", "in practice", "on paper", "still law", "still there", "dead letter", "64", "sixty four", "faster", "stop work", "email", "replaces"], reply: "The minister says the Act hasn't been touched. That needed testing against what his officials were told to do." },
+      { id: "r4", head: "Sixty-four families have already had this money", body: "If the Fund is quashed back to day one, what are they? They applied in good faith, they've been paid, some have moved. {court} should be slow to pull that from under them.", met: ["64", "sixty four", "already paid", "already been paid", "good faith", "third part*", "suspend*", "prospective", "29a", "future only", "clawback", "repay"], reply: "Sixty-four households had been paid by the Fund. The order needed to say, or at least consider, what happens to them." },
+    ],
+  },
+  provisions: ["act-1", "act-3", "act-7", "act-9", "uk-sca-29", "uk-sca-29a", "uk-sca-31"],
+  own: [
+    { id: "act-1", name: "2014 Act, section 1", says: "The purpose of the Act is to let people whose homes are at risk from erosion relocate without financial loss.", reality: "fictional" },
+    { id: "act-3", name: "2014 Act, section 3", says: "Where a dwelling has been certified, the Secretary of State shall pay its full unblighted value, within twelve months.", reality: "fictional" },
+    { id: "act-7", name: "2014 Act, section 7", says: "The basis of valuation may be changed by regulations, if both Houses approve a draft.", reality: "fictional" },
+    { id: "act-9", name: "2014 Act, section 9", says: "Nothing in the Act affects any power of the Secretary of State to provide other assistance to people affected by erosion.", reality: "fictional" },
+  ],
+  precedents: ["keyser", "fbu", "laker", "gchq", "miller1", "miller2", "nlc", "jackson"],
+  form: "written",
+  examination: "Judicial review is decided on paper. Nobody goes into the witness box. But the government owes the court a duty of candour, and when a judge asks for information the Department has to answer fully. You have six requests between the two sides.",
+  people: [
+    { id: "pell", name: "Gareth Pell", who: "Director, Coastal Policy. Gave the Department's witness statement." },
+    { id: "council", name: "Eastmarsh District Council", who: "Issued the certificates. Will help with facts." },
+  ],
+  questions: [
+    { id: "q1", to: "pell", topic: "The decision", ask: "The submission recommended Option A. What reason did the Secretary of State give for preferring Option C?", answer: "A note from his private office dated 9 February reads: \"SoS content to proceed with C. Does not want a vote he might lose in both Houses before recess.\" No other reason is recorded.", ideas: [["option c", "option a", "prefer*", "recommend*", "decid*", "chose"], ["why", "reason*", "what", "explain"]] },
+    { id: "q2", to: "pell", topic: "The decision", ask: "What legal basis was the Fund thought to have?", answer: "The submission refers to common law powers. The published guidance for applicants refers to section 9 of the 2014 Act. I accept that section 9 doesn't itself confer a power.", ideas: [["legal basis", "power", "authority", "under what", "basis", "section 9"]] },
+    { id: "q3", to: "pell", topic: "The Act", ask: "Has any payment been made under section 3 since 20 March 2024?", answer: "No.", ideas: [["payment*", "paid", "section 3", "act"], ["since", "any", "after", "still", "march"]] },
+    { id: "q4", to: "pell", topic: "The Act", ask: "Is there a date on which work under section 3 is expected to restart?", answer: "No date has been set. I am not aware of any plan to restart it.", ideas: [["restart", "resume", "date", "pause*", "temporary", "how long", "when will"]] },
+    { id: "q5", to: "pell", topic: "The 41 households", ask: "Your statement says certified households were considered carefully. Where is that recorded?", answer: "I have not been able to find a document that records it. It was my understanding from conversations at the time.", ideas: [["consider*", "certified", "41", "households"], ["record*", "where", "document", "evidence", "carefully"]] },
+    { id: "q6", to: "pell", topic: "The Fund", ask: "Of the 64 households paid by the Fund, how many held a certificate under the Act?", answer: "Five. The other 59 had not been certified, and would not at present have been entitled to anything under section 3.", ideas: [["64", "sixty four", "fund", "paid"], ["certif*", "how many", "who", "entitled"]] },
+    { id: "q7", to: "pell", topic: "The Fund", ask: "Did the five certified households who took a grant have to give anything up?", answer: "The application form contains a declaration that the applicant \"will not pursue any claim under previous arrangements\".", ideas: [["five", "give up", "waive*", "sign*", "declaration", "condition*", "form"]] },
+    { id: "q8", to: "pell", topic: "Money", ask: "Was the Treasury asked for more money to meet section 3 payments?", answer: "Not formally. It was raised at official level in January and the indication was that any increase would have to come from flood defence.", ideas: [["treasury", "money", "budget", "fund*", "increase", "asked"]] },
+    { id: "q9", to: "council", topic: "On the ground", ask: "How close are the claimants' homes to the cliff edge?", answer: "As of 12 June: 6 Cliff Row, 19 metres. 9 Cliff Row, 11 metres. 2 Gap Lane, 23 metres. The average loss over the last three winters was 4.6 metres a year. It isn't even. Seven metres went in one night in January 2022.", ideas: [["close", "edge", "distance", "cliff", "metres", "erosion", "how long left"]] },
+    { id: "q10", to: "council", topic: "On the ground", ask: "Were certified households told that they would be paid under the Act?", answer: "Yes. Our standard letter says payment will be made by the Department within twelve months. The Department approved the wording in 2016 and has not asked us to change it.", ideas: [["told", "letter", "promise*", "said", "inform*", "expect*", "twelve months"]] },
+    { id: "q11", to: "council", topic: "The Fund", ask: "What does it cost to move from Saltmere Gap to somewhere comparable?", answer: "The cheapest two-bedroom property on the market in Eastmarsh on 1 June was £164,000. £28,000 would cover removal, legal fees and about a year's rent.", ideas: [["cost*", "price*", "move", "relocat*", "28 000", "enough", "buy"]] },
+    { id: "q12", to: "pell", topic: "Parliament", ask: "Was Parliament told that section 3 payments had stopped?", answer: "The written statement said that the Fund \"replaces the current arrangements\". It did not mention section 3 or the Act by name.", ideas: [["parliament", "commons", "house", "mps", "statement"], ["told", "tell", "inform*", "aware", "say", "stopped", "know"]] },
+  ],
+  questionsAllowed: 6,
+  hearing: {
+    petitioner: [
+      { id: "h1", ask: "Ms Oyelaran, what do you say section 9 is for?", answer: "For removal vans, {court}. For a hotel when the cliff goes in the night. It says he may do more. My learned friend reads it as saying he may do less, and if that's right, section 3 could be switched off by section 9 on the day it was passed.", ideas: [["section 9", "saving", "other assistance"]] },
+      { id: "h2", ask: "If the money isn't there, what is the minister supposed to do?", answer: "Ask for it, {court}. Or lay regulations under section 7. Or bring in a Bill. There are three doors out of this, and all of them go through Parliament. What he can't do is find a fourth.", ideas: [["money", "afford*", "budget", "cost*", "supposed to do"]] },
+      { id: "h3", ask: "Do you want the Fund shut down?", answer: "My clients don't, no. Fifty-nine families who had no claim under the Act have had some help, and good luck to them. We want the court to say it can't stand in place of section 3, and we want an order that he gets on with paying.", ideas: [["fund", "shut", "quash*", "close", "64", "sixty", "relief"]] },
+      { id: "h4", ask: "Isn't this just a delay? Your clients are still inside or only just outside twelve months.", answer: "Mrs Ashby's twelve months ran out on the ninth of June, {court}, and the claim was issued on the eleventh. As for the others, a delay has an end. Nobody in the Department can tell us when this one finishes.", ideas: [["delay", "twelve months", "pause*", "premature", "early", "time"]] },
+    ],
+    respondent: [
+      { id: "h5", ask: "Sir Julian, is the Secretary of State under a duty to pay Mrs Ashby or isn't he?", answer: "He is under a duty to pay under section 3, {court}, yes. I don't resile from the word. The question is how he orders his priorities among a great many people in the same position, and that, with respect, has always been for him.", ideas: [["duty", "pay", "ashby", "shall", "obligation", "section 3"]] },
+      { id: "h6", ask: "How do you distinguish Fire Brigades Union?", answer: "In two ways. There, the new tariff made the statutory scheme pointless for good, because he'd announced that he would never bring it into force. Here the Act remains available to be used. And there was no section 9 in that case. Parliament hadn't said in terms that other powers survived. Here it has.", ideas: [["fire brigades", "fbu", "1995", "distinguish*"]] },
+      { id: "h7", ask: "The email says work is paused with immediate effect, including the forty-one. What's left of section 3 after that?", answer: "{court} has me on the email. I'd accept it went further than it needed to. If the court were minded to say that the forty-one should have been dealt with under the Act, I'd find that a good deal harder to resist than the rest of the claim.", ideas: [["email", "pause*", "forty one", "41", "what's left", "casework"]] },
+      { id: "h8", ask: "If I'm against you, what order should I make?", answer: "I'd ask {court2} to look at section 29A. A declaration would be enough. If it has to be a quashing order, then suspend it, or let it bite only for the future. There are sixty-four families who've done nothing wrong, and the Department will need some weeks to restart a scheme it has taken apart.", ideas: [["order", "relief", "against you", "quash*", "29a", "remed*"]] },
+    ],
+  },
+  hearingAllowed: 5,
+  grilling: {
+    petitioner: [
+      { ask: "Section 9 says nothing in the Act affects any power to provide other assistance. That's the end of your case, isn't it?", ideas: [["additional", "addition", "over and above", "more", "supplement*", "not instead", "top up", "on top", "as well", "removal", "doesn't give", "does not confer", "section 3", "hansard", "purpose"]], good: "So it saves a power to add, and not a power to take away. That's one way to read it. I see how you get there.", press: "You've told me the minister behaved badly. I'm asking you what the words mean.", settle: "I'll have to construe it without you, then." },
+      { ask: "In Fire Brigades Union two Law Lords dissented. Why shouldn't I prefer them?", ideas: [["bound", "binding", "majority", "precedent", "house of lords", "high court", "not open"]], good: "Yes, I'm a first instance judge and I know my place. Quite right.", press: "That may be a good reason to like the majority. It isn't the reason I have to follow them.", settle: "The answer is that I'm bound by it, Ms Oyelaran." },
+      { ask: "He hasn't got the money. What use is an order he can't obey?", ideas: [["parliament", "section 7", "regulations", "treasury", "bill", "duty", "shall", "afford*", "vote", "declar*", "ask for"]], good: "So it's for him to go and get the money, or to get the law changed. And not for me to worry about which.", press: "I know that he owes it. I'm asking what happens the day after I say so.", settle: "I think you'd have done better to face that one." },
+      { ask: "Sixty-four households have been paid out of this Fund. What do you want me to do about them?", ideas: [["leave", "keep", "not touch", "prospective", "future", "29a", "suspend*", "declar*", "don't want", "alongside", "59", "nothing wrong"]], good: "Good. So nobody's asking for anything back. That makes the order a good deal easier to draft.", press: "I understand what you want for your own clients. I'm asking about the others.", settle: "Somebody has to think about them. It had better be me." },
+    ],
+    respondent: [
+      { ask: "Read me the verb in section 3(1), Sir Julian.", ideas: [["shall", "duty", "accept", "mandatory", "must"]], good: "Shall. Thank you. We can go on from there.", press: "It's one word. It's in front of you.", settle: "It's shall. I'd hoped we might agree on that much." },
+      { ask: "How is this different from Fire Brigades Union?", ideas: [["section 9", "saving", "still in force", "not repealed", "remains", "pause*", "never", "commence*", "in addition", "59", "not certified", "different people"]], good: "So you say the statute leaves room here which it didn't leave there. I'll think about that.", press: "You've told me why the policy was sensible. The Home Secretary's policy was sensible too, and he lost.", settle: "I didn't hear a difference, and I was listening for one." },
+      { ask: "Your own officials told him to go to Parliament. He said he didn't want a vote he might lose. What am I to make of that?", ideas: [["not relevant", "irrelevant", "motive", "power", "candour", "political", "lawful*", "whether he had", "choice", "accept", "unattractive", "for parliament"]], good: "You say that motive isn't the test and it comes down to whether he had the power. That's a proper submission, if not a pretty one.", press: "That tells me about the cost. I asked about the note.", settle: "I'll draw my own conclusion from the note." },
+      { ask: "If I find against you, what should the order say?", ideas: [["declar*", "suspend*", "29a", "prospective", "future", "64", "sixty four", "time", "weeks", "41", "forty one", "fund"]], good: "That's helpful. I may not go all the way with you, but that's something I can work with.", press: "You're telling me again why you should win. Assume you don't.", settle: "Then you'll get the order Ms Oyelaran drafts." },
+    ],
+  },
+  issues: [
+    {
+      id: "i1", fatal: true, label: "Could the minister use his own powers to replace a scheme that Parliament had put in an Act?",
+      ideas: [["prerogative", "own power*", "common law power*", "replace*", "displac*", "parliament*", "statut*", "scheme", "section 3", "power to", "bypass*", "frustrat*", "lawful*", "fund"]],
+      provisions: { core: ["act-3", "act-7"], fine: ["act-1", "act-9"] },
+      precedents: { lead: ["fbu", "keyser"], fine: ["laker", "miller1", "miller2", "gchq", "nlc"] },
+      passages: ["d1.1", "d1.2", "d1.3", "d1.4", "d2.2", "d2.3", "d3.1", "d3.2", "d3.3", "d3.4", "d3.5", "d5.2", "d5.3", "d5.4", "d6.1", "d6.2", "d7.1", "d7.2", "q1", "q2", "q3", "q4", "q8", "q12"],
+      points: [
+        { say: "that section 3 is a duty", any: ["shall", "duty", "must pay", "obligat*", "mandatory"] },
+        { say: "the routes through Parliament that he had and didn't take", any: ["section 7", "regulations", "bill", "both houses", "vote", "approval of parliament", "option a", "gone to parliament", "go to parliament", "ask* parliament", "back to parliament"] },
+        { say: "what happened to section 3 claims in practice", any: ["pause*", "stopped", "stop work", "no payment", "email", "replaces", "in practice", "41", "forty one"] },
+      ],
+    },
+    {
+      id: "i2", fatal: true, label: "Does section 9 of the Act save him?",
+      ideas: [["section 9", "section nine", "s 9", "saving", "preserv*", "different kind of help", "other help", "other assistance", "other power*", "nothing in this act", "permit*", "allow*", "save"]],
+      provisions: { core: ["act-9"], fine: ["act-3", "act-1", "act-7"] },
+      precedents: { lead: ["nlc", "fbu"], fine: ["keyser", "laker", "miller1"] },
+      passages: ["d1.1", "d1.2", "d1.5", "d5.2", "d7.2", "d7.3", "q2", "q6", "q7"],
+      points: [
+        { say: "what section 9 is for", any: ["over and above", "addition*", "supplement*", "removal", "more", "top up", "on top", "instead", "alongside"] },
+        { say: "how it fits with section 3 and the purpose of the Act", any: ["purpose", "section 1", "section 3", "read together", "as a whole", "without financial loss", "defeat*", "meaningless"] },
+        { say: "whether it gives a power or only keeps one", any: ["confer*", "does not give", "doesn't give", "preserve*", "saves", "keeps", "leaves", "existing power"] },
+      ],
+    },
+    {
+      id: "i3", label: "What order should the court make, given who has already been paid?", relief: true,
+      ideas: [["order", "relief", "remed*", "what can court", "still do", "do about", "grant*", "put right", "quash*", "declar*", "already paid", "suspend*", "what should", "64", "consequence*"]],
+      provisions: { core: ["uk-sca-29a", "uk-sca-29"], fine: ["uk-sca-31", "act-3"] },
+      precedents: { lead: [], fine: ["fbu", "miller2"] },
+      passages: ["d4.2", "d4.3", "d5.3", "d3.1", "q3", "q4", "q5", "q6", "q7", "q9", "q10", "q11"],
+      points: [
+        { say: "the 64 households the Fund has paid", any: ["64", "sixty four", "already paid", "already been paid", "59", "good faith"] },
+        { say: "the 41 who hold certificates", any: ["41", "forty one", "certif*", "ashby"] },
+        { say: "timing: at once, later, or only for the future", any: ["suspend*", "prospective", "future", "weeks", "months", "immediate*", "time to", "department time", "reasonable time", "more time", "29a", "retrospective", "at once", "straight away"] },
+      ],
+    },
+  ],
+  contradictions: [
+    { a: "d5.2", b: "d6.1", why: "The Department says section 3 is untouched. Its own staff were told to stop all work on it." },
+    { a: "d5.2", b: "d2.3", why: "The Department says the Fund sits beside the Act. The minister told the Commons that it replaces it." },
+    { a: "d5.1", b: "q5", why: "The witness statement says certified households were carefully considered. Nobody can find a record of it." },
+    { a: "d5.4", b: "q1", why: "The statement says there was no time for a vote. The private office note says he was worried about losing one." },
+    { a: "d5.3", b: "q6", why: "The 64 payments are compared with the Act's nine, but 59 of them went to people the Act didn't yet cover." },
+    { a: "d5.2", b: "d7.3", why: "The Department relies on section 9. The minister who introduced it said it was for help over and above the payment." },
+  ],
+  remedies: [
+    { id: "declare", text: "Declare that the minister could not use the Fund in place of section 3", goesWith: ["allow", "part"], why: "says what the law is and leaves him to act on it" },
+    { id: "quash", text: "Quash the decision to stop processing section 3 claims", goesWith: ["allow", "part"], why: "puts the Act back to work" },
+    { id: "suspend", text: "Suspend the quashing order, or limit it to the future, under section 29A", goesWith: ["allow", "part"], why: "protects those the Fund has already paid" },
+    { id: "mandatory", text: "Order the minister to decide the 41 certified claims under section 3 within a fixed time", goesWith: ["allow", "part"], why: "fits a finding that those households are owed a statutory duty" },
+    { id: "strike", text: "Strike down section 9 of the 2014 Act", goesWith: [], why: "is something no court in the United Kingdom can do. An Act of Parliament stands until Parliament changes it" },
+    { id: "figure", text: "Fix a fairer figure than £28,000 for the Fund to pay", goesWith: [], why: "would have the court setting policy. The judge can say a decision was unlawful, but doesn't get to make a better one" },
+    { id: "nothing", text: "Dismiss the claim and make no order", goesWith: ["dismiss"], why: "goes with a finding for the minister" },
+  ],
+  values: [
+    { name: "Parliament's right to have its Acts obeyed", any: ["parliament*", "sovereign*", "rule of law", "elected", "act", "statute", "democra*", "duty"] },
+    { name: "the government's freedom to run its affairs and its budget", any: ["budget", "flexib*", "policy", "govern*", "executive", "afford*", "resources", "spending", "choice*", "practical*", "minister*"] },
+  ],
+  learning: {
+    precedents: [
+      { id: "fbu", say: "The nearest thing to your case. The minister there had even more freedom than this one, because the statutory scheme had never been switched on. He still lost, though only by three votes to two." },
+      { id: "keyser", say: "A hotel, a war and an unpaid bill. It's the reason British lawyers talk about a prerogative power going into abeyance once a statute covers the same ground." },
+      { id: "nlc", say: "The best authority for the government. It accepts that ministers can do ordinary things without an Act to point to. It doesn't say they can do them instead of what an Act requires." },
+      { id: "miller1", say: "The same idea on a much bigger stage. If ministers can't use the prerogative to take away rights given by statute when leaving the European Union, they will struggle to do it over a bungalow." },
+    ],
+    readings: {
+      allow: "The Act covers the ground, so the minister had no other power to fall back on. Section 9 lets him add to the scheme and not take it away. The order puts section 3 back to work, and a careful one leaves alone the people the Fund has already paid.",
+      part: "The Fund can stay, because section 9 allows other help and most of those it paid had no claim under the Act. What can't stand is the instruction to stop work on section 3, at least for the 41 already certified. It gives each section something to do.",
+      dismiss: "Section 9 says other powers survive, and this is another power. The duty in section 3 still exists, and any household can sue if it isn't paid in time. What the minister has done is set priorities. This reading has to explain Fire Brigades Union away, and it has to explain the email.",
+    },
+    history: [
+      "In November 1610 Sir Edward Coke and three other judges advised James I's ministers that the King had no prerogative except what the law of the land allowed him. Coke was dismissed six years later. His sentence outlasted the King, and judges still quote it.",
+      "The Bill of Rights of 1689 dealt with the other half of the problem. James II had claimed to suspend Acts of Parliament he disliked and to excuse people from obeying them. After he fled, Parliament declared that suspending laws without its consent was illegal. A minister who tells his staff to stop applying section 3 is standing nearer to that than he might like.",
+      "What was left of the prerogative passed in practice to ministers. For a long time courts would only ask whether a power existed and never how it was used. That changed in 1984 with the GCHQ case. The two Miller cases, in 2017 and 2019, showed how far it had gone.",
+    ],
+    philosophy: [
+      "A. V. Dicey, writing in 1885, said the British constitution rested on two ideas: that Parliament can make or unmake any law, and that everyone, ministers included, is under the ordinary law. This case is what it looks like when a minister respects the first idea in his speeches and forgets the second in his office.",
+      "The claimants don't say that Parliament was wise. They don't have to. Locke argued that a legislature holds its power on trust from the people and can't simply hand it to someone else. If a minister can turn off an Act because it costs too much, then the vote in 2014 was only ever advice.",
+      "There is a serious answer. Governments are elected too, and they are the ones who have to find the money. John Griffith, who taught at the London School of Economics, argued for years that judges dress up political choices as legal ones, and that the remedy for a bad minister is an election. Forty-one households might not be enough to swing one.",
+      "That is where the limits of the court come in. A judge can't ask whether £28,000 is mean. A judge can ask who was allowed to decide it. Lawyers call that the separation of powers, but it's really a division of labour. Parliament chose the amount, the minister pays it, and the court's only job is to notice when one of them starts doing the other's work.",
+      "It also explains why the order matters so much here. In India or the United States a court may strike down a law that offends the Constitution. In the United Kingdom it can't. The strongest thing this judge can do is insist that the Act be obeyed, and then hand the whole matter back to the people who can change it.",
+    ],
+    consequences: [
+      "If the claim succeeds, the minister has to find the money or go to the Commons and explain why he won't. Either way it happens in public, which is more or less the point.",
+      "If it fails, every Act with a cost attached becomes a little less certain. A future minister can leave the law alone and quietly stop doing what it says.",
+      "The sea doesn't wait for any of this. On the council's figures Mrs Ashby's house has about four winters. Judicial review is quick by the standards of litigation, and it still took longer than some of these gardens have.",
+    ],
+  },
+  review: { status: "source-checked", checkedOn: "2027-01-01", checkedBy: "Claude", approvedBy: null },
+};

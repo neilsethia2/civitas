@@ -184,9 +184,9 @@ export function viewOf(save: Save): View {
   };
 }
 
-export interface Keeper {
-  seal(save: Save): string;
-  open(token: string): Save | null;
+export interface Keeper<T = Save> {
+  seal(save: T): string;
+  open(token: string): T | null;
 }
 
 export interface Env {

@@ -1,17 +1,24 @@
 "use client";
 /** The few things that differ between the website and the single-page preview. */
 import { createContext, useContext, type AnchorHTMLAttributes } from "react";
+import type { CourtReply, CourtRequest, Listing, Reading } from "../server/court";
 import type { Request, Today, View } from "../server/service";
 
 export interface Api {
   (r: Extract<Request, { op: "today" }>): Promise<Today>;
   (r: Exclude<Request, { op: "today" }>): Promise<{ token: string; view: View }>;
 }
+export interface CourtApi {
+  (r: Extract<CourtRequest, { op: "list" }>): Promise<{ cases: Listing[] }>;
+  (r: Extract<CourtRequest, { op: "read" }>): Promise<Reading>;
+  (r: Extract<CourtRequest, { op: "open" | "resume" | "act" }>): Promise<CourtReply>;
+}
 export interface Platform {
   path: string;
   href: (path: string) => string;
   go: (path: string) => void;
   api: Api;
+  court: CourtApi;
   preview: boolean;
 }
 export const PlatformContext = createContext<Platform | null>(null);

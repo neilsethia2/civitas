@@ -10,7 +10,7 @@ import { Providers } from "./providers";
 
 export const metadata: Metadata = {
   title: { default: "Civitas", template: "%s, Civitas" },
-  description: "Five games about how power works. Who Said It? is open: five quotations a day, and you type the answers.",
+  description: "Five games about how power works. Two are open: five quotations a day to place, and three court cases to decide.",
 };
 export const viewport: Viewport = { themeColor: "#0A111C" };
 

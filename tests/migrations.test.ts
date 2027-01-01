@@ -37,7 +37,7 @@ describe("the database", () => {
     expect(rows).toEqual([]);
   });
   it("never shows a player the questions", async () => {
-    for (const t of ["historical_questions", "answer_variants", "question_hints", "content_sources", "daily_challenges", "source_registry", "content_reviews"]) {
+    for (const t of ["historical_questions", "answer_variants", "question_hints", "content_sources", "daily_challenges", "source_registry", "content_reviews", "legal_precedents", "legal_provisions", "constitutional_cases", "case_precedents"]) {
       expect(await as(A, `select * from ${t}`), t).toEqual([]);
     }
   });
@@ -63,5 +63,16 @@ describe("the database", () => {
     await expect(db.query("insert into content_reviews (content_table, content_id, checked_by, approved_by) values ('historical_questions', 'wsi-900', 'x', 'x')")).rejects.toThrow(/check constraint/);
     await db.query("insert into content_reviews (content_table, content_id, checked_by, approved_by) values ('historical_questions', 'wsi-900', 'x', 'y')");
     await approve();
+  });
+  it("keeps invented cases and real law apart, and sittings private", async () => {
+    await expect(db.query("insert into legal_provisions (id, jurisdiction, name, says) values ('x', 'uk', 'Some Act', 's')")).rejects.toThrow(/check constraint/);
+    await db.query("insert into legal_provisions (id, jurisdiction, name, says, reality) values ('y', 'uk', 'Made-up Act', 's', 'fictional')");
+    await expect(db.query("insert into constitutional_cases (id, jurisdiction, title, file, marking, reality) values ('z', 'uk', 't', '{}', '{}', 'real')")).rejects.toThrow(/check constraint/);
+    await db.exec(`insert into constitutional_cases (id, jurisdiction, title, file, marking) values ('k', 'india', 't', '{}', '{}');
+      insert into case_sittings (user_id, case_id, role) values ('${A}', 'k', 'judge'), ('${B}', 'k', 'respondent');`);
+    await expect(db.query("update constitutional_cases set status = 'approved' where id = 'k'")).rejects.toThrow(/second person/);
+    expect(await as(A, "select role from case_sittings")).toEqual([{ role: "judge" }]);
+    expect(await as(A, "select * from constitutional_cases")).toEqual([]);
+    await expect(as(A, `insert into case_sittings (user_id, case_id, role, score, finished_at) values ('${A}', 'k', 'judge', 100, now())`)).rejects.toThrow(/row-level security/);
   });
 });

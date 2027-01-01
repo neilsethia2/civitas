@@ -6,7 +6,7 @@ import { levelFor, localDate, msToMidnight, streak } from "../engine/progress";
 import type { Mark } from "../engine/session";
 import { LAND } from "./land";
 import { Go } from "./platform";
-import { INKS, useMemory, useReady, type Emblem, type Entry, type Ink } from "./store";
+import { INKS, totalXp, useMemory, useReady, type Emblem, type Entry, type Ink } from "./store";
 
 /* ---------- small helpers ---------- */
 
@@ -176,13 +176,13 @@ export function WorldMap({ entries }: { entries: Entry[] }) {
 
 /* ---------- the frame ---------- */
 
-const LINKS = [["/", "Home"], ["/who-said-it", "Who Said It?"], ["/notebook", "Notebook"], ["/profile", "Profile"]] as const;
+const LINKS = [["/", "Home"], ["/who-said-it", "Who Said It?"], ["/constitution", "Constitution"], ["/notebook", "Notebook"], ["/profile", "Profile"]] as const;
 
 export function Bar() {
   const m = useMemory();
   const ready = useReady();
   const today = useToday();
-  const xp = m.played.reduce((n, p) => n + p.xp, 0);
+  const xp = totalXp(m);
   const days = today ? streak(m.played.filter((p) => p.kind === "daily").map((p) => p.date), today) : 0;
   return (
     <header className="bar">
@@ -206,13 +206,13 @@ export function Foot() {
   return (
     <footer className="foot">
       <p>Civitas. Everything you do here is kept in this browser and nowhere else.</p>
-      <Go to="/sources">Where the quotations come from</Go>
+      <Go to="/sources">Where it all comes from</Go>
     </footer>
   );
 }
 
 /** Puts the player's choices on the page and frames a screen. `room` picks the surroundings. */
-export function Frame({ room, children }: { room: "chamber" | "reading"; children: ReactNode }) {
+export function Frame({ room, children }: { room: "chamber" | "reading" | "court"; children: ReactNode }) {
   const { settings: s } = useMemory();
   useEffect(() => {
     const r = document.documentElement;

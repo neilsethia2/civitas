@@ -7,6 +7,8 @@ export interface Game {
   line: string;
   emblem: "quote" | "scales" | "thread" | "lectern" | "compass";
   open: boolean;
+  /** Where its front page lives. */
+  to: string;
   state: string;
 }
 
@@ -17,6 +19,7 @@ export const GAMES: Game[] = [
     line: "Five quotations a day. Type who said them, or where, or why.",
     emblem: "quote",
     open: true,
+    to: "/who-said-it",
     state: "Open",
   },
   {
@@ -24,8 +27,9 @@ export const GAMES: Game[] = [
     name: "The Constitution Challenge",
     line: "Read a case file, hear both sides, and write the judgment yourself.",
     emblem: "scales",
-    open: false,
-    state: "Next",
+    open: true,
+    to: "/constitution",
+    state: "Open",
   },
   {
     id: "detective",
@@ -33,7 +37,8 @@ export const GAMES: Game[] = [
     line: "Twenty documents, several liars, and a board to pin it all on.",
     emblem: "thread",
     open: false,
-    state: "Third",
+    to: "/detective",
+    state: "Next",
   },
   {
     id: "prime-minister",
@@ -41,6 +46,7 @@ export const GAMES: Game[] = [
     line: "Run a country month by month and live with what you signed.",
     emblem: "lectern",
     open: false,
+    to: "/prime-minister",
     state: "Fourth",
   },
   {
@@ -49,6 +55,7 @@ export const GAMES: Game[] = [
     line: "Represent one state, know things the others don't, and get a deal.",
     emblem: "compass",
     open: false,
+    to: "/crisis-room",
     state: "Fifth",
   },
 ];

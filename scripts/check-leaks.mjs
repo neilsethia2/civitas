@@ -2,7 +2,9 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
-const needles = ["Evelyn Beatrice Hall", "Hindustan Socialist Republican Association", "Olympe de Gouges", "Dadabhai Naoroji", "wsi-0"];
+const needles = ["Evelyn Beatrice Hall", "Hindustan Socialist Republican Association", "Olympe de Gouges", "Dadabhai Naoroji", "wsi-0",
+  // The Constitution Challenge: an unasked answer, a contradiction, a line from a closing panel, and a marking idea.
+  "discussed over the telephone", "looking at a detention", "worried about losing one", "strongest fact in the petitioners", "It sets out the four steps", "Ambedkar used in the Assembly", "least restrictive"];
 const walk = (d) => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : [p]; });
 const files = walk(".next/static").filter((f) => /\.(js|css|json|txt|html)$/.test(f));
 const found = files.flatMap((f) => { const t = readFileSync(f, "utf8"); return needles.filter((n) => t.includes(n)).map((n) => `${f}: ${n}`); });

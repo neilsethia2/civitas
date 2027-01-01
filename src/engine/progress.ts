@@ -74,6 +74,16 @@ export interface Met {
   best: Mark;
 }
 
+/** One case, finished. */
+export interface Sitting {
+  caseId: string;
+  jurisdiction: string;
+  role: string;
+  score: number;
+  xp: number;
+  date: string;
+}
+
 export interface Achievement {
   id: string;
   name: string;
@@ -82,15 +92,21 @@ export interface Achievement {
   need: number;
 }
 
-export function achievements(played: readonly Played[], met: readonly Met[]): Achievement[] {
+export function achievements(played: readonly Played[], met: readonly Met[], sittings: readonly Sitting[] = []): Achievement[] {
   const dailies = played.filter((p) => p.kind === "daily");
   const clean = met.filter((m) => m.best === "clean").length;
+  const passed = new Set(sittings.filter((s) => s.score >= 80 && s.role !== "researcher").map((s) => s.jurisdiction));
+  const judged = new Set(sittings.filter((s) => s.role === "judge").map((s) => s.caseId));
+  const argued = sittings.some((s) => (s.role === "petitioner" || s.role === "respondent") && judged.has(s.caseId));
   return [
     { id: "first", name: "First Edition", how: "Finish a daily five", have: dailies.length, need: 1 },
     { id: "full", name: "Full Marks", how: "Score 500 on a daily five", have: dailies.some((p) => p.score === 500) ? 1 : 0, need: 1 },
     { id: "week", name: "Seven Sittings", how: "Play the daily seven days running", have: longestStreak(dailies.map((p) => p.date)), need: 7 },
     { id: "fooled", name: "Not Fooled", how: "See through three false attributions", have: met.filter((m) => m.format === "attribution" && m.best !== "missed").length, need: 3 },
     { id: "home", name: "Home Ground", how: "Get ten Indian questions right without a hint", have: met.filter((m) => m.region === "india" && m.best === "clean").length, need: 10 },
+    { id: "bench", name: "First Sitting", how: "Hand down a judgment", have: judged.size, need: 1 },
+    { id: "both", name: "Both Sides of the Room", how: "Judge a case, and argue the same one", have: argued ? 1 : 0, need: 1 },
+    { id: "scholar", name: "Constitutional Scholar", how: "Score 80 or more in India, the UK and the US", have: passed.size, need: 3 },
     { id: "historian", name: "Political Historian", how: "Get a hundred questions right without a hint", have: clean, need: 100 },
   ].map((a) => ({ ...a, have: Math.min(a.have, a.need) }));
 }

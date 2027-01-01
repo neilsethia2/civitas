@@ -1,8 +1,10 @@
 "use client";
 /** Everything Civitas remembers about a guest. It all stays in this browser. */
 import { useSyncExternalStore } from "react";
-import { XP, type Played } from "../engine/progress";
+import type { Memo, Work } from "../engine/court";
+import { XP, type Played, type Sitting } from "../engine/progress";
 import type { Mark } from "../engine/session";
+import type { CourtView } from "../server/court";
 import type { Reveal, View } from "../server/service";
 
 export const EMBLEMS = ["column", "laurel", "key", "lamp", "ship", "owl", "star", "quill"] as const;
@@ -33,6 +35,19 @@ export interface Saved {
   token: string;
   view: View;
 }
+/** A case that has been opened: where it has got to, and everything on the player's desk. */
+export interface OpenCase {
+  token: string;
+  view: CourtView;
+  name: string;
+  lady: boolean;
+  pins: string[];
+  work: Work;
+  memo: Memo;
+}
+export const BLANK_FINDING = { question: "", text: "", holds: null, provisions: [], precedents: [], cites: [] };
+export const BLANK_WORK: Work = { facts: [{ text: "", cites: [] }], findings: [BLANK_FINDING], replies: {}, outcome: null, remedies: [], order: "", reflection: "" };
+export const BLANK_MEMO: Memo = { picks: [], advice: "" };
 export interface Memory {
   v: 1;
   name: string;
@@ -42,12 +57,14 @@ export interface Memory {
   played: Finished[];
   notebook: Record<string, Entry>;
   active: Record<string, Saved>;
+  cases: Record<string, OpenCase>;
+  sittings: Sitting[];
 }
 
 export const BLANK: Memory = {
   v: 1, name: "", emblem: "owl", ink: "gold",
   settings: { look: "auto", size: "normal", lettering: "book", motion: "auto", sound: false, volume: 0.5 },
-  played: [], notebook: {}, active: {},
+  played: [], notebook: {}, active: {}, cases: {}, sittings: [],
 };
 
 const KEY = "civitas.v1";
@@ -123,5 +140,12 @@ export function keep(key: string, saved: Saved, today: string) {
 }
 export const drop = (key: string) =>
   change((m) => { const active = { ...m.active }; delete active[key]; return { ...m, active }; });
+/** Put one case away changed. Does nothing if it isn't open. */
+export const onCase = (id: string, fn: (c: OpenCase) => OpenCase) =>
+  change((m) => (m.cases[id] ? { ...m, cases: { ...m.cases, [id]: fn(m.cases[id]) } } : m));
+export const openCase = (id: string, c: OpenCase) => change((m) => ({ ...m, cases: { ...m.cases, [id]: c } }));
+export const closeCase = (id: string) =>
+  change((m) => { const cases = { ...m.cases }; delete cases[id]; return { ...m, cases }; });
+export const totalXp = (m: Memory) => [...m.played, ...m.sittings].reduce((n, p) => n + p.xp, 0);
 export const setSetting = <K extends keyof Settings>(k: K, v: Settings[K]) =>
   change((m) => ({ ...m, settings: { ...m.settings, [k]: v } }));
