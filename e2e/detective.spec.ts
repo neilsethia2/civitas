@@ -49,3 +49,26 @@ test("work a file from the folder to the report", async ({ page }) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   expect(problems).toEqual([]);
 });
+
+test("somebody comes to the door, and somebody gives way", async ({ page }) => {
+  await page.goto("/detective/vote");
+  await page.getByText("An ordinary week").click();
+  await page.getByText("An ordinary week").click();
+  await page.getByRole("button", { name: "Open the file" }).click();
+  await expect(page.getByText("Nobody's noticed")).toBeVisible();
+  await pin(page, /Chamber photograph/, 1);
+  await page.getByRole("button", { name: /^Ring somebody/ }).click();
+  await page.locator(".line-up").getByText("Ulf Renn").click();
+  await page.getByRole("button", { name: "Put something in front of them" }).click();
+  await page.locator(".facing button").first().click();
+  await expect(page.getByText("That's my arm.", { exact: false })).toBeVisible();
+  const door = page.getByRole("alertdialog");
+  await expect(door).toContainText("Ten past six in the morning");
+  await page.reload();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Ask what you get for it" }).click();
+  await expect(door).toHaveCount(0);
+  await page.getByRole("button", { name: /^Ring somebody/ }).click();
+  await page.locator(".line-up").getByText("Katrin Sohl").click();
+  await expect(page.getByText("They aren't speaking to you any more.")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+});

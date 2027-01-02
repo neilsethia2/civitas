@@ -12,7 +12,7 @@ export function Street({ view }: { view: TermView }) {
     <h2>The street</h2>
     <ul className="stalls">{view.street.map((p, i) => <li key={p.id}>
       <div className="stall"><svg viewBox="0 0 200 60" preserveAspectRatio="none" aria-hidden="true"><path d="M4 6H196V34a16 14 0 0 1 -32 0a16 14 0 0 1 -32 0a16 14 0 0 1 -32 0a16 14 0 0 1 -32 0a16 14 0 0 1 -32 0a16 14 0 0 1 -32 0Z" fill={AWNING[i % 5]} stroke={INK} strokeWidth="5" strokeLinejoin="round" /><path d="M36 6V34M100 6V34M164 6V34" stroke="#FFFBEF" strokeWidth="26" opacity=".9" /><path d="M4 6H196V34a16 14 0 0 1 -32 0a16 14 0 0 1 -32 0a16 14 0 0 1 -32 0a16 14 0 0 1 -32 0a16 14 0 0 1 -32 0a16 14 0 0 1 -32 0Z" fill="none" stroke={INK} strokeWidth="5" strokeLinejoin="round" /></svg><Person look={lookOf(p.id)} mood={p.mood} crop="seated" flip={i % 2 === 1} /></div>
-      <div className={`says ${p.mood}`}><p>{p.line}</p><footer><b>{p.name}</b> {p.does}</footer></div>
+      <div className={`tells ${p.mood}`}><p>{p.line}</p><footer><b>{p.name}</b> {p.does}</footer></div>
     </li>)}</ul>
   </>);
 }

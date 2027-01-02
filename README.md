@@ -7,7 +7,7 @@ Five games about how power works, on one platform. All five are open.
 | Who Said It? | Playable |
 | The Constitution Challenge | Playable |
 | Political Detective | Playable |
-| The Prime Minister Simulator | Playable: India 1991, United Kingdom 2010 |
+| The Prime Minister Simulator | Playable: India 1991, United Kingdom 2010, and Ambara, which is invented |
 | Crisis Room | Playable alone. Playing against friends needs accounts |
 
 ## Run it
@@ -33,11 +33,11 @@ Working: the daily five, practice with settings, past days, notebook, map, XP, l
 
 The Constitution Challenge has 23 cases (nine from India, seven from the UK, seven from the US), each playable as the judge, either side's counsel or a researcher.
 
-Political Detective has eight investigations, each playable as a reporter or an auditor.
+Political Detective has twelve investigations, each playable as a reporter or an auditor and at three levels.
 
-The Prime Minister Simulator has two countries, for one, two or five years. It's a teaching model. [docs/simulator-review.md](docs/simulator-review.md) lists every starting figure with its source, the ones that couldn't be traced, and how far the model is from the record.
+The Prime Minister Simulator has three countries, for one, two or five years. Two are real and are checked against the record. The third is invented. It's a teaching model. [docs/simulator-review.md](docs/simulator-review.md) lists every starting figure with its source, the ones that couldn't be traced, and how far the model is from the record.
 
-Crisis Room has four crises with four seats each. The other three seats are played by fixed rules.
+Crisis Room has six crises with four seats each. The other three seats are played by fixed rules.
 
 Not built yet: accounts, leaderboards and friends. Progress is saved in the player's own browser. The database for those is written and tested in `supabase/migrations`, but nothing is connected to it. Accounts for under-18s also need a parental consent step first.
 

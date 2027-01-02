@@ -155,6 +155,18 @@ describe("the detective service", () => {
     expect(shut.view.answers.at(-1)!.shut).toBe(true);
     expect(() => send({ op: "act", token: shut.token, action: { t: "file", report: BLANK } })).toThrow(/conclusion/);
   });
+  it("shows what somebody said when they were faced with it, and files it with the rest", () => {
+    for (const c of INVESTIGATIONS) for (const k of c.pressure.cracks) {
+      const at = k.with.find((x) => c.papers.some((p) => !c.later.includes(p.id) && p.id === x.split(".")[0]));
+      if (!at) continue;
+      const o = send({ op: "open", caseId: c.id, chair: "auditor", level: "quiet" });
+      expect(JSON.stringify(o.view)).not.toContain(k.says.slice(0, 40));
+      const f = send({ op: "act", token: o.token, action: { t: "face", to: k.to, with: at } });
+      expect(f.view.answers.at(-1)).toMatchObject({ id: k.id, text: k.says, faced: at });
+      const r = send({ op: "act", token: f.token, action: { t: "file", report: { ...BLANK, findings: [{ allegation: c.allegations[0]!.id, is: "insufficient", why: "", cites: [k.id] }] } } });
+      expect(r.view.result!.total).toBeGreaterThanOrEqual(0);
+    }
+  });
   it("stops when the days run out", () => {
     let r = send({ op: "open", caseId: "bridge", chair: "auditor", level: "bad" });
     expect(r.view.days).toBe(7);

@@ -51,3 +51,24 @@ test("govern for a year and read the report", async ({ page }) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   expect(problems).toEqual([]);
 });
+
+test("the islands: nobody says what a paper does, the street talks, and one thing leads to another", async ({ page }) => {
+  await page.goto("/prime-minister/ambara");
+  await page.getByRole("button", { name: "Next", exact: true }).click();
+  for (const aim of ["Keep the harbour", "Look after the reef", "Never run out of foreign money"]) await page.getByText(aim).click();
+  await page.getByText("Unkind", { exact: true }).click();
+  await page.getByRole("button", { name: "Next", exact: true }).click();
+  await page.getByRole("button", { name: "Take office" }).click();
+  await expect(page.getByLabel("2 big decisions left this month")).toBeVisible();
+  await page.getByRole("button", { name: "Open the papers" }).click();
+  await page.getByRole("button", { name: /^Hold down the price of rice/ }).click();
+  await expect(page.getByText("Nobody will tell you what this does.", { exact: false })).toBeVisible();
+  await page.getByRole("button", { name: "Sign it" }).click();
+  await end(page);
+  await thing(page, /^The street/);
+  await expect(page.getByText("Nineteen crowns!", { exact: false })).toBeVisible();
+  await expect(page.locator(".stalls li")).toHaveCount(5);
+  await thing(page, /^Threads/);
+  await expect(page.getByText("Nothing's come back to you yet.", { exact: false })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+});

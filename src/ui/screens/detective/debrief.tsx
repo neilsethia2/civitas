@@ -30,7 +30,7 @@ export function Debrief({ open, r, onAgain }: Night & { r: ProbeResult; onAgain:
       </header>
 
       <section><h2>What can be said</h2>{r.allegations.map((a) => { const f = r.report.findings.find((x) => x.allegation === a.id); const q = view.allegations.find((x) => x.id === a.id)!; return (
-        <div key={a.id} className="real"><h3>{q.text}</h3><p className="yours">You said: <b>{endName(f?.is ?? null)}</b>{f?.is !== a.best && <>. We'd say: <b>{endName(a.best)}</b></>}</p><p>{a.because.replace(/^(Partially supported|Insufficient evidence|Supported|Contradicted)(\.|,)\s*/, (_m, _w, p) => (p === "," ? "Contradicted, " : ""))}</p></div>); })}<p>{r.after}</p></section>
+        <div key={a.id} className="real"><h3>{q.text}</h3><p className="yours">You said: <b>{endName(f?.is ?? null)}</b>{f?.is !== a.best && <>. We'd say: <b>{endName(a.best)}</b></>}</p><p>{a.because.replace(/^(Partially supported|Partly supported|Insufficient evidence|Not enough evidence|Supported|Contradicted)(\.|,)\s*/, (_m, _w, p) => (p === "," ? "Contradicted, " : ""))}</p></div>); })}<p>{r.after}</p></section>
 
       <section className="board-after"><h2>Your board, marked up</h2>
         <p className="key"><span className="found">Ties that hold, {count("found")}</span><span className="missed">Ties that you missed, {count("missed")}</span><span className="wrong">Ties that don't hold, {count("wrong")}</span></p>

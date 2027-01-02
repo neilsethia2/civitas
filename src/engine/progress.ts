@@ -114,7 +114,7 @@ export function achievements(played: readonly Played[], met: readonly Met[], sit
     { id: "both", name: "Both Sides of the Room", how: "Judge a case, and argue the same one", have: argued ? 1 : 0, need: 1 },
     { id: "scholar", name: "Constitutional Scholar", how: "Score 80 or more in India, the UK and the US", have: passed.size, need: 3 },
     { id: "paper", name: "On the Record", how: "File a report worth 80 or more", have: done.filed.some((f) => f.score >= 80) ? 1 : 0, need: 1 },
-    { id: "files", name: "Empty In-Tray", how: "File a report on all eight investigations", have: new Set(done.filed.map((f) => f.caseId)).size, need: 8 },
+    { id: "files", name: "Empty In-Tray", how: "File a report on all twelve investigations", have: new Set(done.filed.map((f) => f.caseId)).size, need: 12 },
     { id: "term", name: "Still Standing", how: "Get to the end of a term without falling", have: done.served.some((s) => !s.fell) ? 1 : 0, need: 1 },
     { id: "word", name: "As Promised", how: "Finish a term having done all three things you said you would", have: done.served.some((s) => s.met === 3) ? 1 : 0, need: 1 },
     { id: "treaty", name: "Ink on Paper", how: "Get an agreement signed in the Crisis Room", have: done.settled.some((s) => s.signed) ? 1 : 0, need: 1 },

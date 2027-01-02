@@ -156,7 +156,7 @@ function play(c: Crisis, seat: string, well: boolean): CrisisState {
 describe("the service", () => {
   const keeper = { seal: (s: CrisisSave) => JSON.stringify(s), open: (t: string) => { try { return JSON.parse(t) as CrisisSave; } catch { return null; } } };
   const env = { keeper, requireApproval: false };
-  const c = CRISES[0]!;
+  const c = CRISES.find((x) => x.id === "sarrow")!;
   it("lists the crises without anyone's secrets", () => {
     const text = JSON.stringify(handleCrisis({ op: "list" }, env));
     for (const x of CRISES) for (const s of x.seats) { expect(text).toContain(s.envoy.name); expect(text).not.toContain(s.brief.secret); }

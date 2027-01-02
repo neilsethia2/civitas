@@ -67,6 +67,17 @@ test("set up a practice round", async ({ page }) => {
   await expect(page.locator(".stamp b")).toHaveText("0");
 });
 
+test("every building in the city is a way in", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Civitas" })).toBeVisible();
+  for (const [name, path] of [["Who Said It?", "/who-said-it"], ["The Constitution Challenge", "/constitution"], ["Political Detective", "/detective"], ["The Prime Minister Simulator", "/prime-minister"], ["Crisis Room", "/crisis-room"]] as const) {
+    await page.goto("/");
+    await page.locator(".plots").getByRole("link", { name }).click();
+    await expect(page).toHaveURL(new RegExp(`${path}$`));
+    await expect(page.locator(".masthead h1")).toHaveText(name);
+  }
+});
+
 test("the front page fills the window", async ({ page }) => {
   for (const path of ["/", "/who-said-it", "/notebook", "/profile", "/constitution", "/detective", "/prime-minister", "/crisis-room"]) {
     await page.goto(path);

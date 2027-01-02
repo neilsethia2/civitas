@@ -74,6 +74,8 @@ The limit of this: the rules see whether a point was dealt with, not how well. S
 
 `src/content/detective` has the types, the short forms in `write.ts` and one file a case. A question to a contact is matched by its ideas, costs days, and may bring a paper with it. The board, the timeline and the report live in the browser until the report is filed. What's true, which links hold and which papers were a distraction are sent only after that. Saying more than the papers show costs more marks than saying less.
 
+A file is opened at one of three levels: a quiet week, an ordinary one or a bad one. They change the days, the help and how fast word gets round. Each contact has a loudness, and asking them adds it to the heat. At set points somebody turns up, and nothing else can be done until they've been answered. An answer can cost a day, raise or lower the heat, or lose a contact for good. At ten, everybody loud stops answering. A player can also put a passage in front of a contact. If it's one that would make them give way, they do, and what they say becomes a passage. If it isn't, it costs a day. All of that is in `pressure` on the case and none of it's sent until it happens.
+
 ## The simulator
 
 `src/content/pm` has one file a country. A paper's effects are written in a short form that `write.ts` reads: `fx("approval -4 @0/2:12 l! | why")` is approval down four, starting now, taking two months to arrive, lasting twelve, likely.
@@ -84,6 +86,8 @@ The limit of this: the rules see whether a point was dealt with, not how well. S
 - Effects are our judgement. Starting figures are sourced, or say `assumed`.
 - Votes are counted bloc by bloc. A bill is voted on when the month ends.
 - Papers say who in cabinet is for and against, and what the officials expect with how sure they are. Delayed and hidden effects aren't in what the browser gets.
+
+The level sets how many big decisions fit in a month (four, three or two), and at the hardest the papers don't say what they'll do. `street.ts` holds the people in the street, who each say the first thing on their list that's true, and `FROM`, which says what can lead to what. The service turns that into the chain on the table and in the report. Ambara has no record, so its `history` and `outturn` are empty and the page of real figures isn't offered.
 
 ## The crisis
 
@@ -101,6 +105,10 @@ The limit of this: the rules see whether a point was dealt with, not how well. S
 `src/ui/people/draw.ts` turns a short description (skin, hair, hat, face, clothes, what they're holding) and a mood into one SVG. `looks.ts` has a description for every invented person, keyed by their id in the game, and the wardrobe that players dress themselves from. `Person` shows one, whole, seated or head and shoulders, and can turn them round. Blinking and nodding stop when somebody has asked for less motion.
 
 Each room is a backdrop, a row of seats, a table and a nav of things (`screens/pm/scene.tsx`, `screens/crisis/scene.tsx`). Whatever's picked up opens in one card below. Faces come from the same numbers the game already sends: loyalty in the cabinet, trust in the Crisis Room, and the verdicts when a draft is open.
+
+## The city
+
+`src/ui/city.tsx` draws the front page, the five buildings and the top of each game's own page. The sky goes by the player's own clock. `Frame` picks the room, and `theme.css` gives each room its walls.
 
 ## Adding another game
 

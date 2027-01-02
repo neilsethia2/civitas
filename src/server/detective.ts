@@ -80,7 +80,7 @@ export function probeView(save: ProbeSave, s = replayProbe(find(save.caseId), sa
   const has = holding(c, s);
   const done = new Set(s.asked.map((a) => a.id));
   // A new paper goes on the end, in the order it arrived.
-  const order = (p: Paper) => { const i = s.asked.findIndex((a) => !a.shut && c.leads.find((l) => l.id === a.id)!.paper === p.id); return i < 0 ? -1 : i; };
+  const order = (p: Paper) => { const i = s.asked.findIndex((a) => !a.shut && c.leads.find((l) => l.id === a.id)?.paper === p.id); return i < 0 ? -1 : i; };
   return {
     caseId: c.id, title: c.title, place: c.place, intro: c.intro, span: c.span, chair: save.chair, level: save.level, people: c.people,
     allegations: c.allegations.map(({ id: a, text, by }) => ({ id: a, text, by })),

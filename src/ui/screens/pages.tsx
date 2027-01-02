@@ -300,7 +300,8 @@ export function Sources() {
       <p>They were checked against published judgments, official texts and reliable reports of them. Several were read in extract and not from first page to last, and no lawyer has gone through them yet. That has to happen before this opens to the public.</p>
       <p>Your writing is marked by fixed rules that look for particular points. No AI reads it. Nothing in it is legal advice.</p>
       <h2>The Prime Minister Simulator</h2>
-      <p>India in June 1991 and the United Kingdom in May 2010 begin with the real figures, and with what was really done afterwards. Each one links to where it was looked up. A few couldn't be traced, and those say so when you open the number. The ministers and everyone else who speaks are invented.</p>
+      <p>India in June 1991 and the United Kingdom in May 2010 begin with the real figures, and with what was really done afterwards. Each one links to where it was looked up. A few couldn't be traced, and those say so when you open the number. The ministers and everyone else who speaks are invented. Some of what follows from a decision is invented too, and it says so when it does.</p>
+      <p>Ambara isn't anywhere. Nothing in it is checked against a record, because there isn't one.</p>
       <p>What each decision does to each number is our own judgement. To keep it honest we ran the real decisions through the model, and the page before you take office prints what it got next to what happened. It's for seeing how things pull on each other. It can't tell you what would really have happened.</p>
       <h2>Political Detective and Crisis Room</h2>
       <p>All of it is invented: the countries, the towns, the people, the companies and every document. If a name belongs to somebody real, that's an accident. The studies and statistics in the papers are invented too, so please don't quote them.</p>
