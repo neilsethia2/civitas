@@ -8,7 +8,9 @@
 import type { Aim, Effect, Happening, Ind, Look, Measure, Option, Scenario, Side, Sure, Target } from "../content/pm/types";
 
 export type Shocks = "history" | "shuffled" | "calm";
-export interface TermStart { scenario: string; length: number; aims: string[]; cabinet: Record<string, string>; shocks: Shocks; seed: number }
+/** Kind: four big things a month and steadier friends. Fair: three. Unkind: two, and nobody tells you what a paper will do. */
+export type Level = "kind" | "fair" | "unkind";
+export interface TermStart { scenario: string; length: number; aims: string[]; cabinet: Record<string, string>; shocks: Shocks; seed: number; /** Missing means fair, which is how every government began before there was a choice. */ level?: Level }
 export type TermAction =
   | { t: "do"; measure: string; option?: string }
   | { t: "give"; measure: string; concession: string }
@@ -40,7 +42,10 @@ export interface TermState {
   ended: { why: "term" | "fell"; text: string } | null;
   idle: string | null;
 }
-export const ACTS = 3;
+export const ACTS: Record<Level, number> = { kind: 4, fair: 3, unkind: 2 };
+export const actsOf = (s: Pick<TermStart, "level">) => ACTS[s.level ?? "fair"];
+const COUNT = ["", "one", "two", "three", "four"];
+const full = (s: TermStart) => `You've done ${COUNT[actsOf(s)]} big things this month. It'll have to wait.`;
 
 /* ---- chance ---- */
 const hash = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; };
@@ -74,7 +79,7 @@ function begin(sc: Scenario, start: TermStart): TermState {
   const s: TermState = {
     month: 0, n, past: Object.fromEntries(INDS.map((k) => [k, [g(k)]])) as Record<Ind, number[]>, pastParts: Object.fromEntries(INDS.map((k) => [k, [{ ...n[k] }]])) as Record<Ind, Parts[]>,
     gap: e.gap, over: e.overvalued, live: [], bills: [], events: [], done: [], notes: [],
-    cabinet: {}, left: [], rel: {}, bloc: {}, talks: {}, acts: ACTS, ended: null, idle: null,
+    cabinet: {}, left: [], rel: {}, bloc: {}, talks: {}, acts: actsOf(start), ended: null, idle: null,
   };
   for (const c of sc.countries) s.rel[c.id] = { trade: { start: c.start.trade }, trust: { start: c.start.trust }, security: { start: c.start.security } };
   for (const b of sc.blocs) s.bloc[b.id] = { start: b.warm };
@@ -146,7 +151,7 @@ function turn(sc: Scenario, start: TermStart, s: TermState) {
   votes(sc, start, s, say);
   if (s.ended) return;
   s.month += 1;
-  s.acts = ACTS;
+  s.acts = actsOf(start);
 
   /* What's in motion this month, by cause. */
   const level: Record<string, Parts> = {};
@@ -348,7 +353,7 @@ function apply(sc: Scenario, start: TermStart, s: TermState, a: TermAction) {
   if (a.t === "month") { turn(sc, start, s); return; }
   if (a.t === "do") {
     const m = measureOf(sc, a.measure);
-    const no = !m ? "No such paper." : blocked(sc, s, m) ?? (!m.minor && s.acts < 1 ? "You've done three big things this month. It'll have to wait." : null);
+    const no = !m ? "No such paper." : blocked(sc, s, m) ?? (!m.minor && s.acts < 1 ? full(start) : null);
     if (no || !m) { s.idle = no; return; }
     if (!m.minor) s.acts -= 1;
     const option = m.options ? (m.options.find((o) => o.id === a.option) ?? m.options[0]!).id : undefined;
@@ -385,7 +390,7 @@ function apply(sc: Scenario, start: TermStart, s: TermState, a: TermAction) {
     const p = sc.posts.find((x) => x.id === a.post);
     const now = s.cabinet[a.post];
     if (!p || !now || now.person === a.person || !p.people.some((x) => x.id === a.person) || s.left.some((l) => l.person === a.person)) { s.idle = "That can't be done."; return; }
-    if (s.acts < 1) { s.idle = "You've done three big things this month. It'll have to wait."; return; }
+    if (s.acts < 1) { s.idle = full(start); return; }
     s.acts -= 1;
     s.left.push({ post: a.post, person: now.person, month: s.month, how: "sacked" });
     launch(start, s, `p:${now.person}`, [{ on: "party", by: -4, from: 0, over: 1, sure: "certain" }]);

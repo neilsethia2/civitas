@@ -2,7 +2,7 @@
 /** What the simulator's screens share: the saved government, dates, numbers and the small charts. */
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Ind } from "../../../content/pm/types";
-import type { TermAction, Shocks } from "../../../engine/pm";
+import type { Level, TermAction, Shocks } from "../../../engine/pm";
 import { localDate } from "../../../engine/progress";
 import type { Chip, GaugeView, Pack, TermReply, TermView } from "../../../server/pm";
 import { usePlatform } from "../../platform";
@@ -30,7 +30,7 @@ export function usePacks() {
   }, [term]);
   return { packs: list, error };
 }
-export interface Forming { length: number; aims: string[]; cabinet: Record<string, string>; shocks: Shocks; name: string }
+export interface Forming { length: number; aims: string[]; cabinet: Record<string, string>; shocks: Shocks; level: Level; name: string }
 export function useTerm(id: string) {
   const { term } = usePlatform();
   const open = useMemory().terms[id] ?? null;
@@ -42,7 +42,7 @@ export function useTerm(id: string) {
     sending.current = true; setBusy(true); setError(null);
     try { const r = await send(); if (r.pack) packs.set(id, r.pack); done(r); return r.view; } catch (e) { setError(e instanceof Error ? e.message : "Something went wrong."); return null; } finally { sending.current = false; setBusy(false); }
   }, [id]);
-  const begin = useCallback((f: Forming) => run(() => term({ op: "open", scenario: id, length: f.length, aims: f.aims, cabinet: f.cabinet, shocks: f.shocks }), (r) => openTerm(id, { token: r.token, view: r.view, name: f.name })), [id, run, term]);
+  const begin = useCallback((f: Forming) => run(() => term({ op: "open", scenario: id, length: f.length, aims: f.aims, cabinet: f.cabinet, shocks: f.shocks, level: f.level }), (r) => openTerm(id, { token: r.token, view: r.view, name: f.name })), [id, run, term]);
   const token = open?.token;
   const act = useCallback((action: TermAction) => (token ? run(() => term({ op: "act", token, action }), (r) => {
     const before = open?.view.report;

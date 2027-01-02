@@ -12,14 +12,17 @@ import { Go } from "../../platform";
 import { play } from "../../sound";
 import { change, closeTerm, useMemory } from "../../store";
 import { Chips, dateOf, mood as shade, num, signed, type Office } from "./common";
+import { drawnHere, suspect } from "../../people/suspects";
+import { Street, Threads } from "./street";
 import { Backdrop, DialArt, TableTop, ThingArt, type Dial, type Thing } from "./scene";
 import { GaugeBox } from "./term";
 import { House, Table, World } from "./rooms";
 
 type At = { on: Thing } | { paper: string } | { post: string } | { letter: string } | { talks: string } | null;
+const PAPER: Record<string, string> = { india: "The Morning Ledger", uk: "The Evening Ledger", ambara: "The Vesper Tide" };
 const WAY = { order: "Your signature", cabinet: "Cabinet agrees it", money: "Money bill. Lose it and you're out", bill: "Needs a vote", amend: "Changes the Constitution" } as const;
-const THINGS: [Thing, string][] = [["papers", "Papers"], ["phone", "Phone"], ["house", "Parliament"], ["world", "Abroad"], ["news", "Newspaper"], ["aims", "Promises"]];
-export const lookOf = (id: string) => LOOKS[id] ?? YOU;
+const THINGS: [Thing, string][] = [["papers", "Papers"], ["phone", "Phone"], ["house", "Parliament"], ["world", "Abroad"], ["news", "Newspaper"], ["street", "The street"], ["thread", "Threads"], ["aims", "Promises"]];
+export const lookOf = (id: string) => LOOKS[id] ?? (drawnHere(id) ? suspect(id) : YOU);
 
 /** Something said, over somebody's head. */
 function Said({ who, name, text, tone, mood, flip }: { who: string; name: string; text: string; tone: "for" | "against" | "plain"; mood: Mood; flip?: boolean }) {
@@ -47,7 +50,7 @@ export function InCabinet({ pack, view, act, busy, error, name, id }: Office & {
   const g = (i: Ind) => view.gauges.find((x) => x.id === i)!;
   const approval = g("approval").now;
   const mine: Mood = approval > 50 ? "glad" : approval > 36 ? "calm" : approval > 26 ? "wary" : "cross";
-  const dials: Dial[] = pack.id === "india" ? ["approval", "prices", "reserves", "allies"] : ["approval", "deficit", "jobs", "allies"];
+  const dials: Dial[] = pack.id !== "uk" ? ["approval", "prices", "reserves", "allies"] : ["approval", "deficit", "jobs", "allies"];
   const end = async () => { const v = await act({ t: "month" }); if (v) { play("page"); setAt({ on: "news" }); window.scrollTo(0, 0); } };
   const sign = async (option?: string) => { const r = await act({ t: "do", measure: paper!.id, option }); if (r && !r.say) { play("stamp"); setStamp((n) => n + 1); setAt(paper!.way === "order" || paper!.way === "cabinet" ? null : { on: "house" }); } };
   const order = [seats[0]!, seats[1]!, null, seats[2]!, seats[3]!, seats[4]!];
@@ -59,7 +62,7 @@ export function InCabinet({ pack, view, act, busy, error, name, id }: Office & {
         <div className="hud">
           <div className="plaque"><h1>{dateOf(pack, view.month)}</h1><p>{plural(view.length - view.month, "month")} left</p></div>
           <div className="dials">{dials.map((i) => { const d = pack.gauges.find((x) => x.id === i)!, v = g(i), by = v.now - v.was; return <button key={i} onClick={() => setGauge(i)} aria-label={`${d.name}, ${num(d, v.now)}. Open`} className={shade(d, by)}><DialArt of={i} /><b>{num(d, v.now)}</b>{Math.abs(by) >= 0.5 * 10 ** -d.digits && <small>{by > 0 ? "\u25B2" : "\u25BC"}</small>}<span>{d.name}</span></button>; })}<button className="more" onClick={() => setAll(!all)} aria-expanded={all}>{all ? "Less" : "All"}</button></div>
-          <div className="turn"><p aria-label={`${view.acts} big decisions left this month`}>{[0, 1, 2].map((i) => <i key={i} className={i < view.acts ? "left" : ""} />)}</p><button className="chunky go" disabled={busy} onClick={() => void end()}>End the month</button></div>
+          <div className="turn"><p aria-label={`${view.acts} big decisions left this month`}>{Array.from({ length: { kind: 4, fair: 3, unkind: 2 }[view.level ?? "fair"] }, (_, i) => <i key={i} className={i < view.acts ? "left" : ""} />)}</p><button className="chunky go" disabled={busy} onClick={() => void end()}>End the month</button></div>
         </div>
         <div className="seats">{order.map((s, i) => s ? (
           <button key={s.post.id} className={`seat ${moodAt(s)} ${at && "post" in at && at.post === s.post.id ? "on" : ""} ${pv && (pv.yes === s.who.id || pv.against === s.who.id) ? "speaks" : ""}`} onClick={() => open({ post: s.post.id })}>
@@ -80,6 +83,8 @@ export function InCabinet({ pack, view, act, busy, error, name, id }: Office & {
         {"on" in at && at.on === "house" && <House {...{ pack, view, act, busy }} find={() => open({ on: "papers" })} />}
         {"on" in at && at.on === "world" && <World {...{ pack, view, act, busy }} paper={(p) => open({ paper: p })} />}
         {"on" in at && at.on === "news" && <FrontPage {...{ pack, view, act, busy }} done={() => open(view.month === 0 ? { on: "papers" } : ringing ? { on: "phone" } : null)} gauge={setGauge} ringing={ringing} />}
+        {"on" in at && at.on === "street" && <Street view={view} />}
+        {"on" in at && at.on === "thread" && <Threads pack={pack} view={view} />}
         {"on" in at && at.on === "aims" && <><h2>You promised</h2><ul className="promises">{view.aims.map((a) => <li key={a.id} className={`g${a.got}`}>{a.text}</li>)}</ul></>}
         {"post" in at && <Minister {...{ pack, view, act, busy }} post={at.post} papers={(p) => open({ paper: p })} />}
       </section>}</div>
@@ -112,7 +117,7 @@ function Brief({ pack, view, busy, id, sign, back, other }: Office & { id: strin
       <h2>{p.title}</h2><p className="brief-text">{p.brief}</p>
       {p.options.length > 0 && <div className="howfar" role="radiogroup" aria-label="How far">{p.options.map((x) => <button key={x.id} role="radio" aria-checked={x.id === opt} onClick={() => { setOpt(x.id); play("page"); }}>{x.label}</button>)}</div>}
       {o?.why && <p className="caption">{o.why}</p>}
-      <Chips chips={o ? o.chips : p.chips} />
+      {view.level === "unkind" ? <p className="caption">Nobody will tell you what this does. They've all got an opinion.</p> : <Chips chips={o ? o.chips : p.chips} />}
       <div className="bothsides"><Said who={v.yes} name={person(v.yes).name} text={v.yesLine} tone="for" mood="glad" /><Said who={v.against} name={person(v.against).name} text={v.noLine} tone="against" mood="cross" flip /></div>
       {v.count && !v.no && <div className="tally" aria-label={`The whips expect ${v.count.ayes} for and ${v.count.noes} against`}><b>{v.count.ayes}</b><i><u style={{ width: `${(v.count.ayes / (v.count.ayes + v.count.noes)) * 100}%` }} /></i><b>{v.count.noes}</b></div>}
       <div className="moves">{v.no ? <p className="nope">{v.no}</p> : <button className="chunky sign" disabled={busy || none} onClick={() => sign(opt)}>{none ? "Nothing more this month" : p.way === "order" ? "Sign it" : p.way === "cabinet" ? "Put it through cabinet" : `Take it to the ${pack.lower}`}</button>}{swap && <button className="btn text" onClick={() => other(swap.id)}>Or: {swap.title.charAt(0).toLowerCase() + swap.title.slice(1)}</button>}</div>
@@ -138,7 +143,7 @@ function FrontPage({ pack, view, done, gauge, ringing }: Office & { done: () => 
   const moved = view.gauges.map((v) => ({ v, d: pack.gauges.find((x) => x.id === v.id)!, by: v.now - v.was })).map((x) => ({ ...x, size: Math.abs(x.by) / (0.25 + Math.abs(x.d.start) * 0.03) })).filter((x) => x.size > 0.45).sort((a, b) => b.size - a.size).slice(0, 3);
   return (
     <article className="frontpage">
-      <header><b>{pack.id === "india" ? "The Morning Ledger" : "The Evening Ledger"}</b><span>{dateOf(pack, Math.max(0, view.month - (first ? 0 : 1)))}</span></header>
+      <header><b>{PAPER[pack.id]}</b><span>{dateOf(pack, Math.max(0, view.month - (first ? 0 : 1)))}</span></header>
       {first ? <><h2>{pack.title}</h2><div className="cols">{pack.situation.map((p) => <p key={p}>{p}</p>)}</div></> : <><h2>{lead?.text ?? "A quiet month"}</h2>{!lead && <p>Nothing that anyone will write about.</p>}<div className="cols">{rest.map((n, i) => <p key={i} className={n.tone}>{n.text}</p>)}</div></>}
       {!first && moved.length > 0 && <ul className="shifted">{moved.map(({ v, d, by }) => <li key={v.id}><button onClick={() => gauge(v.id)}><span>{d.name}</span><b>{num(d, v.now)}</b><small className={shade(d, by)}>{signed(by, Math.max(1, d.digits))}</small></button></li>)}</ul>}
       <button className="chunky" onClick={done}>{first ? "Open the papers" : ringing ? "Answer the phone" : "Get to work"}</button>

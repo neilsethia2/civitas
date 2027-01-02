@@ -1,11 +1,12 @@
 /** Everything the simulator can be asked to do. The engine, the seed, and what hasn't happened yet stay here. */
 import { z } from "zod";
 import { SCENARIOS, scenarioOf } from "../content/pm";
+import { FROM, STREET, type StreetMood } from "../content/pm/street";
 import type { Effect, Gauge, Ind, Look, Measure, Scenario, Side, Sure } from "../content/pm/types";
 import type { Source } from "../content/types";
 import {
   agrees, blocked, divide, effectsOf, historyRun, judgeAim, look, measureOf, movers, range, replayTerm, termXp, weightOf,
-  type Bill, type Note, type Shocks, type TermAction, type TermStart, type TermState,
+  type Bill, type Note, type Level, type Shocks, type TermAction, type TermStart, type TermState,
 } from "../engine/pm";
 import { Refusal, type Keeper } from "./service";
 
@@ -21,7 +22,7 @@ const action = z.discriminatedUnion("t", [
 ]);
 export const termRequest = z.union([
   z.object({ op: z.literal("list") }),
-  z.object({ op: z.literal("open"), scenario: id, length: z.number().int().min(12).max(60), aims: z.array(id).length(3), cabinet: picks, shocks: z.enum(["history", "shuffled", "calm"]) }),
+  z.object({ op: z.literal("open"), scenario: id, length: z.number().int().min(12).max(60), aims: z.array(id).length(3), cabinet: picks, shocks: z.enum(["history", "shuffled", "calm"]), level: z.enum(["kind", "fair", "unkind"]).default("fair") }),
   z.object({ op: z.literal("resume"), token: z.string().max(120_000) }),
   z.object({ op: z.literal("act"), token: z.string().max(120_000), action }),
 ]);
@@ -54,6 +55,8 @@ export interface BillView { measure: string; title: string; option?: string; sta
 export interface EventView { id: string; title: string; body: string; because: string; month: number; choices: { id: string; label: string; open: boolean }[]; source?: Source }
 export interface TalksView { id: string; title: string; with: string; intro: string; rounds: number; said: string; state: "open" | "signed" | "gone"; chosen: Record<string, string>; terms: { id: string; label: string; options: { id: string; label: string; chips: Chip[] }[] }[] }
 export interface PaperView { no: string | null; yes: string; against: string; yesLine: string; noLine: string; count: { ayes: number; noes: number } | null }
+/** One thing, and the thing that brought it on. */
+export interface Step { id: string; kind: "did" | "event" | "talks"; title: string; month: number; chose?: string; from: string[] }
 export interface TermReport {
   aims: { text: string; got: 0 | 1 | 2; say: string }[];
   gauges: { id: Ind; from: number; to: number }[];
@@ -74,6 +77,10 @@ export interface TermView {
   countries: { id: string; sides: Record<Side, { now: number; was: number }>; why: string[] }[];
   blocs: Record<string, number>;
   aims: { id: string; text: string; got: 0 | 1 | 2 }[];
+  level: Level;
+  /** What the people in the street would tell you, if you asked. */
+  street: { id: string; name: string; does: string; mood: StreetMood; line: string }[];
+  chain: Step[];
   say: string | null;
   report: TermReport | null;
 }
@@ -87,7 +94,9 @@ const WORDS: Record<string, string> = {
   rate: "Bank Rate", outlook: "A weak economy", base: "Where you started", honeymoon: "Being new", growth: "Growth", prices: "Prices", jobs: "Jobs", services: "Public services", time: "Time in office", polls: "The polls", books: "The state of your borrowing",
   reserves: "Money in the bank", "won a vote": "Winning a confidence vote",
 };
+const LOCAL: Record<string, Record<string, string>> = { ambara: { currency: "The weaker crown", "bought in": "The Central Bank spending some of it", imports: "Boats and builders short of supplies", "imports cut off": "Ships turned away" } };
 export function causeName(sc: Scenario, cause: string): string {
+  if (LOCAL[sc.id]?.[cause]) return LOCAL[sc.id]![cause]!;
   const [k, x] = [cause.slice(0, 2), cause.slice(2)];
   if (k === "m:") return measureOf(sc, x)?.title ?? x;
   if (k === "e:") return sc.happenings.find((h) => h.id === x)?.title ?? x;
@@ -170,7 +179,8 @@ export function termView(save: TermSave, s = replayTerm(find(save.scenario), sav
   const fired = s.events.map((e) => ({ e, h: sc.happenings.find((x) => x.id === e.id)! }));
   const open = (t: Scenario["talks"][number]) => !s.ended && t.when(L) && (s.talks[t.id]?.state ?? "open") === "open";
   return {
-    scenario: sc.id, month: s.month, length: save.length, shocks: save.shocks, acts: s.acts,
+    scenario: sc.id, month: s.month, length: save.length, shocks: save.shocks, acts: s.acts, level: save.level ?? "fair", chain: chainOf(sc, s),
+    street: (STREET[sc.id] ?? []).map((c) => { const [, mood, line] = c.says.find(([when]) => when(L))!; return { id: c.id, name: c.name, does: c.does, mood, line }; }),
     gauges: sc.gauges.map((g) => ({ id: g.id, now: s.past[g.id][s.past[g.id].length - 1]!, was: s.past[g.id][Math.max(0, s.past[g.id].length - 2)]!, path: s.past[g.id].map((x) => Math.round(x * 100) / 100), made: named(Object.entries(s.n[g.id]).map(([cause, by]) => ({ cause, by }))).slice(0, 9), moved: named(movers(s, g.id, 12)).slice(0, 6) })),
     cabinet: s.cabinet, left: s.left,
     papers: Object.fromEntries(sc.measures.map((m) => { const v = voices(sc, s, m); const vote = m.way === "order" || m.way === "cabinet" ? null : divide(sc, s, { id: m.id, way: m.way, stance: m.stance ?? {}, rebels: m.rebels, give: m.give }, [], 0); return [m.id, { no: blocked(sc, s, m), yes: v.yes, against: v.against, yesLine: m.say.yes, noLine: m.say.no, count: vote && { ayes: vote.ayes, noes: vote.noes } }]; })),
@@ -185,6 +195,19 @@ export function termView(save: TermSave, s = replayTerm(find(save.scenario), sav
     aims: save.aims.map((a) => { const j = judgeAim(sc, s, sc.aims.find((x) => x.id === a)!); return { id: j.id, text: j.text, got: j.got }; }),
     say: s.idle, report: s.ended ? reportOf(sc, save, s) : null,
   };
+}
+/** Only what led to something, or came from something. A decision that nothing followed is left out. */
+function chainOf(sc: Scenario, s: TermState): Step[] {
+  const from = FROM[sc.id] ?? {};
+  const all: Step[] = [
+    ...s.done.filter((d) => d.inForce !== null).map((d): Step => ({ id: `m:${d.measure}`, kind: "did", title: measureOf(sc, d.measure)!.title, month: d.inForce!, from: [] })),
+    ...Object.entries(s.talks).filter(([, t]) => t.state !== "open").map(([k, t]): Step => ({ id: `t:${k}`, kind: "talks", title: sc.talks.find((x) => x.id === k)!.title, month: t.month, chose: t.state === "signed" ? "Signed" : "They walked out", from: [] })),
+    ...s.events.map((e): Step => { const h = sc.happenings.find((x) => x.id === e.id)!; return { id: `e:${e.id}`, kind: "event", title: h.title, month: e.month, chose: h.choices.find((c) => c.id === e.choice)?.label, from: from[e.id] ?? [] }; }),
+  ];
+  const has = (id: string, by: number) => all.find((x) => x.id === id && x.month <= by);
+  for (const x of all) x.from = x.from.filter((f) => has(f, x.month));
+  const used = new Set(all.flatMap((x) => (x.from.length ? [x.id, ...x.from] : [])));
+  return all.filter((x) => used.has(x.id)).sort((a, b) => a.month - b.month);
 }
 function reportOf(sc: Scenario, save: TermSave, s: TermState): TermReport {
   const L = look(sc, s);
@@ -220,7 +243,7 @@ export function handleTerm(raw: unknown, env: TermEnv): { packs: Pack[] } | Term
     const sc = find(req.scenario);
     if (new Set(req.aims).size !== 3 || req.aims.some((a) => !sc.aims.some((x) => x.id === a))) throw new Refusal("Choose three things to be judged by.");
     if (!sc.lengths.some(([n]) => n === req.length)) throw new Refusal("That isn't one of the lengths.");
-    const save: TermSave = { v: 1, scenario: sc.id, length: req.length, aims: req.aims, cabinet: req.cabinet, shocks: req.shocks, seed: env.seed(), actions: [] };
+    const save: TermSave = { v: 1, scenario: sc.id, length: req.length, aims: req.aims, cabinet: req.cabinet, shocks: req.shocks, level: req.level, seed: env.seed(), actions: [] };
     return { token: env.keeper.seal(save), pack: packOf(sc), view: termView(save) };
   }
   const save = env.keeper.open(req.token);

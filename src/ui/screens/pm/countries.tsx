@@ -7,7 +7,7 @@ import { lookOf } from "./cabinet";
 import { dateOf, usePacks } from "./common";
 import { Backdrop, TableTop } from "./scene";
 
-const FACES: Record<string, string[]> = { india: ["jadhav", "iyer", "rathore", "sinha"], uk: ["pym", "okafor", "sandhu", "moss"] };
+const FACES: Record<string, string[]> = { india: ["jadhav", "iyer", "rathore", "sinha"], uk: ["pym", "okafor", "sandhu", "moss"], ambara: ["am.rook", "am.wren", "am.silva", "am.hale"] };
 export function Countries() {
   const { packs, error } = usePacks();
   const m = useMemory();

@@ -23,7 +23,19 @@ const LINES: Record<string, string> = {
   "ghosts.collector": "4 part black bandhgala 3A4468 glasses=square hold=file", "ghosts.treasury": "3 sides grey kurta C9D6E4 face=tache glasses=half hold=scroll", "ghosts.lucy": "5 none grey dress 54586B hat=scarf hatTone=F6F1E4 lashes old glasses=round", "ghosts.ali": "3 swept black kurta 3E6B5A face=beard hold=phone", "ghosts.bhatnagar": "3 slick grey safari 9C8A63 face=tache brow=bushy stout hold=phone", "ghosts.pradhan": "4 wave black jacket C0392B face=pencil second=F6F1E4",
   "voice.lab": "1 bob sand cardigan 5B86B8 lashes glasses=round hold=phone", "voice.radio": "1 none white cardigan B9812F old glasses=half face=tache faceTone=white", "voice.north": "3 curly red jacket 6A4C86 face=goatee second=FFCB57", "voice.dost": "4 plait black jacket 1F7A5C lashes brow=thick second=F6F1E4 hold=crossed", "voice.vahl": "1 swept white suit 2E3346 tie=B5322E brow=thick lips=C98A7A", "voice.brekke": "2 none sand parka 4F8FB0 hat=wool hatTone=D0433D lashes third=F6F1E4", "voice.phone": "5 crop black suit 56707A glasses=square tie=FFCB57 hold=phone",
 };
-const SUSPECTS: Record<string, Look> = Object.fromEntries(Object.entries(LINES).map(([k, v]) => [k, look(v)]));
+/** Ambara's cabinet, and the people in the street in all three countries. */
+const OTHERS: Record<string, string> = {
+  "am.tole": "4 bun grey dress 2F5D62 lashes glasses=half old hold=file", "am.varga": "3 slick black suit C96F2E tie=F6F1E4 face=pencil hold=phone", "am.osei": "6 curly black jacket 8E3B5E lashes glasses=round second=FFCB57 earrings",
+  "am.kai": "5 long black jacket E0A52E face=beard second=F6F1E4 brow=thick", "am.silva": "4 crop grey army 2E4A7E hat=beret hatTone=27315A lashes hold=crossed", "am.pell": "3 part brown suit 6A4C86 stout tie=FFCB57 hold=cup",
+  "am.adeyo": "6 bob black dress 1F7A5C lashes earrings lips=B5484E hold=scroll", "am.brandt": "2 swept sand suit 41538C tie=B5322E glasses=square", "am.lio": "5 sides grey kurta E98B72 stout face=tache faceTone=grey hold=phone",
+  "am.rook": "4 none black army 3A3D55 hat=peak hatTone=27315A face=pencil brow=thick hold=cane", "am.fern": "3 wave brown jacket B5322E lashes second=F6F1E4 hold=file", "am.hale": "6 none white kurta F6F1E4 face=long faceTone=white old hat=topi hatTone=C96F2E hold=cane",
+  "am.wren": "2 plait red cardigan 3F7A5C lashes glasses=round second=F6F1E4", "am.dano": "4 curly black safari 5FA3A0 face=goatee hold=crossed stout", "am.iris": "3 pony grey parka C96F2E lashes old glasses=square third=F6F1E4 hold=torch",
+  "st.lata": "4 bun black sari C96F2E bindi lashes second=3F7A5C third=3F7A5C stout", "st.harpal": "4 none black kurta F6F1E4 hat=dastar hatTone=E0A52E face=beard hold=wheat", "st.desai": "3 sides grey safari 8FA0B8 glasses=square face=tache hold=file stout", "st.farida": "3 none black salwar 2F7F86 hat=scarf hatTone=F6F1E4 lashes glasses=round second=F6F1E4 hold=file", "st.raju": "5 part black jacket C9A13C face=tache second=F6F1E4 hold=cup",
+  "st.denise": "1 pony sand cardigan 3E63B8 lashes second=F6F1E4 stout", "st.kwame": "6 crop black doctor 4E8FA0 face=short hold=file", "st.megan": "1 long red jacket E0A52E lashes second=3A4468 hold=phone", "st.alan": "1 none white cardigan 8C6B3E old glasses=half hat=flat hatTone=6B6F7E face=tache faceTone=white hold=cane", "st.iqbal": "4 crop black jacket E98B2E face=beard second=3A4468 hold=cup stout",
+  "st.nene": "6 none black dress E0563F hat=scarf hatTone=FFCB57 lashes earrings stout", "st.pol": "4 curly black jacket 5B86B8 second=F6F1E4 hold=torch", "st.amadou": "6 none grey kurta 4F8FB0 hat=wool hatTone=C0392B face=short faceTone=grey", "st.rosa": "3 bun black dress 7FB59A lashes", "st.capt": "5 sides white coat 2E3A68 hat=peak hatTone=F6F1E4 face=beard faceTone=white old hold=pipe",
+};
+const SUSPECTS: Record<string, Look> = Object.fromEntries(Object.entries({ ...LINES, ...OTHERS }).map(([k, v]) => [k, look(v)]));
 /** `who` is "case.contact", or one of the people who turn up in every case. */
 export const suspect = (who: string): Look => SUSPECTS[who] ?? SUSPECTS.boss!;
-export const SUSPECT_IDS = Object.keys(SUSPECTS);
+export const SUSPECT_IDS = Object.keys(LINES);
+export const drawnHere = (who: string) => who in SUSPECTS;
