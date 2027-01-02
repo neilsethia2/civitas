@@ -96,6 +96,12 @@ The limit of this: the rules see whether a point was dealt with, not how well. S
 - The years afterwards are base figures plus what each clause does to them, with a bad third year. The story is a list of lines with conditions.
 - To tune one, change `floor` and run the tests. They try every possible draft from every seat.
 
+## The cast and the rooms
+
+`src/ui/people/draw.ts` turns a short description (skin, hair, hat, face, clothes, what they're holding) and a mood into one SVG. `looks.ts` has a description for every invented person, keyed by their id in the game, and the wardrobe that players dress themselves from. `Person` shows one, whole, seated or head and shoulders, and can turn them round. Blinking and nodding stop when somebody has asked for less motion.
+
+Each room is a backdrop, a row of seats, a table and a nav of things (`screens/pm/scene.tsx`, `screens/crisis/scene.tsx`). Whatever's picked up opens in one card below. Faces come from the same numbers the game already sends: loyalty in the cabinet, trust in the Crisis Room, and the verdicts when a draft is open.
+
 ## Adding another game
 
 Content types and records in `src/content/<game>`, rules in `src/engine` with tests, a service in `src/server`, a route in `src/app/api`, screens in `src/ui/screens`, add its path to `src/ui/parts.tsx` and `preview/main.tsx`, then set `open: true` in `src/content/games.ts`.

@@ -18,6 +18,7 @@
     "preview": "node preview/build.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/baloo-2": "^6.0.3",
     "@fontsource-variable/newsreader": "^6.0.3",
     "@fontsource/ibm-plex-mono": "^6.0.2",
     "@fontsource/ibm-plex-sans": "^6.0.3",

@@ -26,10 +26,10 @@ export function Papers({ d, v, act, busy, talk }: Room & { talk: (s: string) => 
   );
   return (
     <div>
-      <h2 className="room-title">Papers</h2><p className="caption">Everything that your government holds. Two things are marked on each one: what its source is usually like, and if anything else you've got bears it out. A good source can still be wrong.</p>
+      <h2>Papers</h2>
       <ul className="paperlist crisispapers">{[...v.papers].reverse().map((x) => <li key={x.id}><button onClick={() => setOpen(x.id)}><b>{x.name}{x.round === v.round && v.round > 1 && <i>new</i>}</b><span>{x.from}. {x.date}</span><em className={x.standing}>{STAND[x.standing]}</em></button></li>)}</ul>
-      {!v.summit && <section className="sheetlet quiet"><h2>Ask somebody</h2><p>It takes up some of your day, and you'll hear back tomorrow.{v.waiting ? ` You're waiting for ${v.waiting === 1 ? "an answer" : `${v.waiting} answers`}.` : ""}</p>
-        {v.inquiries.length ? <ul className="plain">{v.inquiries.map((i) => <li key={i.id}><button disabled={busy || v.moves < 1} onClick={() => { void act({ t: "ask", id: i.id }); play("page"); }}><b>{i.what}</b><span>{i.to}</span></button></li>)}</ul> : <p>You can't think of anybody else to ask. It may help to put two papers side by side.</p>}</section>}
+      {!v.summit && <section className="sheetlet quiet"><h2>Ask somebody</h2><p>You'll hear back tomorrow.{v.waiting ? ` You're waiting for ${v.waiting === 1 ? "an answer" : `${v.waiting} answers`}.` : ""}</p>
+        {v.inquiries.length ? <ul className="plain">{v.inquiries.map((i) => <li key={i.id}><button disabled={busy || v.moves < 1} onClick={() => { void act({ t: "ask", id: i.id }); play("page"); }}><b>{i.what}</b><span>{i.to}</span></button></li>)}</ul> : <p>You can't think of anybody else to ask.</p>}</section>}
     </div>
   );
 }

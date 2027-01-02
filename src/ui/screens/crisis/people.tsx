@@ -1,9 +1,10 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { play } from "../../sound";
-import { nameOf, seatIn, warmth, type Room } from "./common";
+import { Person } from "../../people/person";
+import { envoyLook, feels, nameOf, seatIn, warmth, type Room } from "./common";
 
-export function People({ d, v, act, busy, who, setWho }: Room & { who: string; setWho: (s: string) => void }) {
+export function People({ d, v, act, busy, who }: Room & { who: string }) {
   const s = seatIn(d, who);
   const [text, setText] = useState("");
   const [show, setShow] = useState("");
@@ -22,14 +23,13 @@ export function People({ d, v, act, busy, who, setWho }: Room & { who: string; s
   const said = v.promises.filter((p) => p.to === who);
   return (
     <div className="parley">
-      <div className="whos" role="tablist" aria-label="Delegations">{d.seats.filter((x) => x.id !== v.seat).map((x) => <button key={x.id} role="tab" aria-selected={x.id === who} onClick={() => { setWho(x.id); setText(""); }}>{x.name}{v.met.includes(x.id) && <small>met today</small>}</button>)}</div>
-      <header className="envoy"><h2>{s.envoy.name}</h2><p>{s.envoy.post}, {s.name}. {s.envoy.manner}</p><p className="caption">{warmth(v.mood[who]!.now)}.{v.out.includes(who) ? " They've told you what they were hiding." : ""}</p>{said.map((p) => { const c = v.clauses.find((x) => x.id === p.clause); return c && <p key={p.clause} className={`caption ${p.broken ? "worse" : ""}`}>{p.broken ? "You broke your word on" : "You've given your word on"} {c.short}: {c.options.find((x) => x.id === p.option)?.spoken ?? "something that's off the table"}.</p>; })}</header>
-      <div className="transcript talk" aria-live="polite">{talks.length ? talks.map((t, i) => <div key={i}>{(i === 0 || talks[i - 1]!.round !== t.round) && <p className="when">{d.days[t.round === v.round && v.summit ? 6 : t.round - 1]}</p>}<div className="from-me"><p>{t.text}</p>{t.show && <small>You showed them: {v.papers.find((p) => p.id === t.show)?.name}</small>}</div><div className="from-them"><p>{t.reply}</p></div></div>) : <p className="caption">You haven't spoken yet. A meeting takes up one part of your day, and you can say several things in it.</p>}<div ref={end} /></div>
+      <header className="envoy"><Person look={envoyLook(d.id, who)} mood={feels(v.mood[who]!.now)} crop="bust" /><div><h2>{s.envoy.name}</h2><p>{s.envoy.post}, {s.name}. {s.envoy.manner}</p><p className="caption">{warmth(v.mood[who]!.now)}.{v.out.includes(who) ? " They've told you what they were hiding." : ""}</p>{said.map((p) => { const c = v.clauses.find((x) => x.id === p.clause); return c && <p key={p.clause} className={`caption ${p.broken ? "worse" : ""}`}>{p.broken ? "You broke your word on" : "You've given your word on"} {c.short}: {c.options.find((x) => x.id === p.option)?.spoken ?? "something that's off the table"}.</p>; })}</div></header>
+      <div className="transcript talk" aria-live="polite">{talks.length ? talks.map((t, i) => <div key={i}>{(i === 0 || talks[i - 1]!.round !== t.round) && <p className="when">{d.days[t.round === v.round && v.summit ? 6 : t.round - 1]}</p>}<div className="from-me"><p>{t.text}</p>{t.show && <small>You showed them: {v.papers.find((p) => p.id === t.show)?.name}</small>}</div><div className="said plain"><Person look={envoyLook(d.id, who)} mood={feels(v.mood[who]!.now)} crop="bust" /><blockquote><p>{t.reply}</p></blockquote></div></div>) : null}<div ref={end} /></div>
       {k && o && !given && <div className="vow"><p>Do you want to promise {s.name} that you'll stand behind {o.spoken}?</p><button className="btn line" disabled={busy} onClick={() => void act({ t: "promise", to: who, clause: k.id, option: o.id })}>Give your word</button></div>}
       {can ? <form className="saybox" onSubmit={(e) => { e.preventDefault(); void send(text); }}>
         <label htmlFor="say-it">What do you want to say to {s.envoy.name}?</label>
         <textarea id="say-it" rows={3} maxLength={400} value={text} onChange={(e) => setText(e.target.value)} placeholder="Would you accept five years, if there were some money in it?" onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void send(text); } }} />
-        <div className="showing"><label htmlFor="show-it">Show them a paper</label><select id="show-it" value={show} onChange={(e) => setShow(e.target.value)}><option value="">Nothing</option>{v.papers.map((p) => <option key={p.id} value={p.id}>{p.name}{p.shown.includes(who) ? " (shown)" : ""}</option>)}</select><button className="btn gold" disabled={busy || text.trim().length < 2}>Say it</button></div>
+        <div className="showing"><label htmlFor="show-it">Show them a paper</label><select id="show-it" value={show} onChange={(e) => setShow(e.target.value)}><option value="">Nothing</option>{v.papers.map((p) => <option key={p.id} value={p.id}>{p.name}{p.shown.includes(who) ? " (shown)" : ""}</option>)}</select><button className="chunky" disabled={busy || text.trim().length < 2}>Say it</button></div>
         {ideas.length > 0 && <div className="tips">{ideas.map((i) => <button type="button" key={i} disabled={busy} onClick={() => void send(i)}>{i}</button>)}</div>}
       </form> : <p className="nope">You&apos;re out of time today. {s.envoy.name} will still be here tomorrow.</p>}
       <details className="background"><summary>About {nameOf(d, who)}</summary><p>{s.line}</p>{s.about.map((a) => <p key={a}>{a}</p>)}</details>

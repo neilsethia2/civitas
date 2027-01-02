@@ -8,6 +8,7 @@ import type { Report } from "../engine/detective";
 import type { CourtView } from "../server/court";
 import type { ProbeView } from "../server/detective";
 import type { CrisisView } from "../server/crisis";
+import type { Look } from "./people/draw";
 import type { TermView } from "../server/pm";
 import type { Reveal, View } from "../server/service";
 
@@ -73,6 +74,8 @@ export interface Memory {
   name: string;
   emblem: Emblem;
   ink: Ink;
+  /** The character the player has made of themselves. */
+  look: Look | null;
   settings: Settings;
   played: Finished[];
   notebook: Record<string, Entry>;
@@ -88,7 +91,7 @@ export interface Memory {
 }
 
 export const BLANK: Memory = {
-  v: 1, name: "", emblem: "owl", ink: "gold",
+  v: 1, name: "", emblem: "owl", ink: "gold", look: null,
   settings: { look: "auto", size: "normal", lettering: "book", motion: "auto", sound: false, volume: 0.5 },
   played: [], notebook: {}, active: {}, cases: {}, sittings: [], probes: {}, filed: [], terms: {}, served: [], crises: {}, settled: [],
 };

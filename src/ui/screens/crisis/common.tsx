@@ -4,6 +4,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { CrisisAction, Level } from "../../../engine/crisis";
 import { localDate } from "../../../engine/progress";
 import type { CrisisReply, CrisisView, Dossier, MapView } from "../../../server/crisis";
+import type { Mood } from "../../people/draw";
+import { LOOKS, YOU } from "../../people/looks";
 import { usePlatform } from "../../platform";
 import { change, onCrisis, openCrisis, useMemory } from "../../store";
 
@@ -44,6 +46,8 @@ export function useCrisis(id: string) {
 export interface Room { d: Dossier; v: CrisisView; act: ReturnType<typeof useCrisis>["act"]; busy: boolean; id: string }
 export const nameOf = (d: Dossier, id: string) => (id === "home" ? "Your own office" : d.seats.find((s) => s.id === id)?.name ?? id);
 export const seatIn = (d: Dossier, id: string) => d.seats.find((s) => s.id === id)!;
+export const envoyLook = (crisis: string, seat: string) => LOOKS[`${crisis}.${seat}`] ?? YOU;
+export const feels = (trust: number): Mood => (trust >= 62 ? "glad" : trust >= 46 ? "calm" : trust >= 38 ? "wary" : trust >= 30 ? "cross" : "furious");
 export const warmth = (x: number) => (x >= 72 ? "On your side" : x >= 62 ? "Warm. They'll be frank with you" : x >= 46 ? "Polite" : x >= 34 ? "Cool" : "They've stopped listening");
 export const heat = (x: number) => (x < 30 ? "Calm" : x < 48 ? "Tense" : x < 65 ? "Bad, and getting worse" : "One mistake from something serious");
 export const LEVEL: Record<Level, string> = { like: "glad of it", could: "can live with it", dislike: "doesn't like it", never: "won't have it" };

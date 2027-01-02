@@ -304,7 +304,7 @@ export function Preferences() {
       <div className="sample"><Quote text="Power tends to corrupt and absolute power corrupts absolutely." opens={false} ends={false} /><p>A quotation will look like this.</p></div>
 
       <h2>Your data</h2>
-      <p>There's no account yet, so nobody else has any of this. It's in this browser and it goes if you clear it.</p>
+      <p>Clear your browser and this goes with it.</p>
       {!canSave() && <p className="trouble">This browser isn't letting the game save anything, so your progress will go when you close the tab.</p>}
       <div className="moves">
         <button className="btn line" onClick={async () => { try { await navigator.clipboard.writeText(JSON.stringify(m, null, 2)); setCopied("Copied. Paste it somewhere safe."); } catch { setCopied("Your browser wouldn't allow the copy."); } }}>Copy everything you have on me</button>

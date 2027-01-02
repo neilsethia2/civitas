@@ -5,7 +5,8 @@ import type { Deal, Level, Tabled } from "../../../engine/crisis";
 import { usePlatform } from "../../platform";
 import { play } from "../../sound";
 import { onCrisis, useMemory } from "../../store";
-import { LEVEL, nameOf, seatIn, type Room } from "./common";
+import { Person } from "../../people/person";
+import { envoyLook, LEVEL, nameOf, seatIn, type Room } from "./common";
 
 const SIGN: Record<Level, string> = { like: "\u25B2", could: "\u25CF", dislike: "\u25BD", never: "\u2715" };
 export function Draft({ d, v, act, busy, id }: Room) {
@@ -25,10 +26,10 @@ export function Draft({ d, v, act, busy, id }: Room) {
   const broken = v.promises.filter((p) => !p.broken && draft[p.clause] && draft[p.clause] !== p.option);
   return (
     <div className="drafting">
-      <h2 className="room-title">{v.summit ? "The table" : "The draft"}</h2>
-      <p className="caption">{v.summit ? "Put a draft to the room, hear what each of them says to each line, and change it. When you've got as far as you're going to get, call the vote. What's voted on is the last draft you put down." : "Settle each point, or leave it out. You can send it round as often as you've time for, and they'll tell you what they think."}</p>
+      <h2>{v.summit ? "The table" : "The draft"}</h2>
+      {v.summit && <p className="caption">The vote&apos;s on the last draft you put down.</p>}
       {last && <Verdicts d={d} v={v} last={last} take={(k, o) => { put(k, o); play("page"); }} draft={draft} />}
-      {v.summit && last && <div className="callvote">{sure ? <><p>Call the vote on your last draft? There's no going back in after this.</p><button className="btn gold" disabled={busy} onClick={() => { play("right"); void act({ t: "vote" }).then(() => window.scrollTo(0, 0)); }}>Call the vote</button><button className="btn text" onClick={() => setSure(false)}>Not yet</button></> : <button className="btn line" onClick={() => setSure(true)}>Call the vote</button>}</div>}
+      {v.summit && last && <div className="callvote">{sure ? <><p>Call the vote on your last draft? There's no going back in after this.</p><button className="chunky" disabled={busy} onClick={() => { play("stamp"); void act({ t: "vote" }).then(() => window.scrollTo(0, 0)); }}>Call the vote</button><button className="btn text" onClick={() => setSure(false)}>Not yet</button></> : <button className="btn line" onClick={() => setSure(true)}>Call the vote</button>}</div>}
       <ol className="clauses">{v.clauses.map((k) => <li key={k.id}><fieldset><legend>{k.title}{k.fresh && <i>new</i>}</legend><p>{k.ask}</p><div>
         {k.options.map((o) => <label key={o.id}><input type="radio" name={k.id} checked={draft[k.id] === o.id} onChange={() => put(k.id, o.id)} /><span><b>{o.label}</b><small className={o.home}>{o.fresh ? "You only know to ask because of a paper. " : ""}At home: {LEVEL[o.home]}</small></span></label>)}
         <label><input type="radio" name={k.id} checked={!draft[k.id]} onChange={() => put(k.id, null)} /><span><b>Leave it out</b></span></label>
@@ -41,7 +42,7 @@ export function Draft({ d, v, act, busy, id }: Room) {
       </section>
       <details className="background"><summary>Papers that this rests on ({mine.cites.length})</summary><p className="caption">Up to six. Everyone who gets the draft gets to read them. If one of them's wrong, it's your name on it.</p><div className="rests">{v.papers.map((p) => <label key={p.id}><input type="checkbox" checked={mine.cites.includes(p.id)} disabled={!mine.cites.includes(p.id) && mine.cites.length >= 6} onChange={() => onCrisis(id, (c) => ({ ...c, cites: c.cites.includes(p.id) ? c.cites.filter((x) => x !== p.id) : [...c.cites, p.id] }))} /><span>{p.name}<small>{p.standing === "contradicted" ? "Contradicted by something you've got" : p.from}</small></span></label>)}</div></details>
       {broken.map((p) => <p key={p.to + p.clause} className="nope">This breaks your word to {nameOf(d, p.to)} on {v.clauses.find((k) => k.id === p.clause)?.short}.</p>)}
-      <div className="moves"><button className="btn gold" disabled={busy || size < 2 || v.moves < 1 || !!same} onClick={() => void send()}>{same ? "They've seen this one" : v.moves < 1 ? (v.summit ? "The chair won't take another draft" : "Out of time today") : v.summit ? "Put it to the room" : "Send it round"}</button><p className="small">{size < 2 ? "You need at least two points in it." : `${size} of ${v.clauses.length} points settled.`}</p></div>
+      <div className="moves"><button className="chunky sign" disabled={busy || size < 2 || v.moves < 1 || !!same} onClick={() => void send()}>{same ? "They've seen this one" : v.moves < 1 ? (v.summit ? "The chair won't take another draft" : "Out of time today") : v.summit ? "Put it to the room" : "Send it round"}</button><p className="small">{size < 2 ? "You need at least two points in it." : `${size} of ${v.clauses.length} points settled.`}</p></div>
     </div>
   );
 }
@@ -54,7 +55,7 @@ function Verdicts({ d, v, last, take, draft }: Pick<Room, "d" | "v"> & { last: T
       <div className="scroll"><table><thead><tr><th>Your last draft</th>{last.verdicts.map((x) => <th key={x.seat}>{nameOf(d, x.seat)}</th>)}</tr></thead>
         <tbody>{rows.map((k) => <tr key={k.id}><th scope="row">{k.title}<small>{k.options.find((o) => o.id === last.deal[k.id])!.label}</small></th>{last.verdicts.map((x) => { const l = x.levels[k.id]!; return <td key={x.seat} className={l}><span aria-hidden="true">{SIGN[l]}</span> {LEVEL[l]}</td>; })}</tr>)}</tbody></table></div>
       <ul className="spoken">{last.verdicts.map((x) => { const wants = x.counters.map((w) => { const k = v.clauses.find((c) => c.id === w.clause)!; return { ...w, k, o: k.options.find((y) => y.id === w.option)! }; }); return (
-        <li key={x.seat} className={x.signs ? "yes" : x.near ? "half" : "no"}><p><b>{seatIn(d, x.seat).envoy.name}.</b> {x.line}{wants.map((w, i) => <span key={w.clause}> {i ? "Or on" : "On"} {w.k.short}, try {w.o.spoken}. {w.enough ? "Do that and we'd sign." : i ? "" : "It'd be a start."}</span>)}</p>
+        <li key={x.seat} className={x.signs ? "yes" : x.near ? "half" : "no"}><Person look={envoyLook(d.id, x.seat)} mood={x.signs ? "glad" : x.near ? "wary" : "cross"} crop="bust" /><p><b>{seatIn(d, x.seat).envoy.name}.</b> {x.line}{wants.map((w, i) => <span key={w.clause}> {i ? "Or on" : "On"} {w.k.short}, try {w.o.spoken}. {w.enough ? "Do that and we'd sign." : i ? "" : "It'd be a start."}</span>)}</p>
           {wants.some((w) => draft[w.clause] !== w.option) && <div className="gives">{wants.filter((w) => draft[w.clause] !== w.option).map((w) => <button key={w.clause} className="btn line" onClick={() => take(w.clause, w.option)}>Put in {w.o.spoken}</button>)}</div>}</li>); })}</ul>
     </section>
   );

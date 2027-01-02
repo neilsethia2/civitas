@@ -1,9 +1,16 @@
 import { expect, test, type Page } from "@playwright/test";
 
-const room = (page: Page, name: RegExp) => page.getByRole("navigation", { name: "Rooms" }).getByRole("button", { name }).click();
+const item = (page: Page, name: RegExp) => page.getByRole("navigation", { name: "On the table" }).getByRole("button", { name }).click();
+const talk = (page: Page, who: string) => page.locator("button.seat", { hasText: who }).click();
 const letters = async (page: Page) => {
-  const open = page.locator(".letter");
-  for (let i = 0; i < 5; i++) { const n = await open.count(); if (!n) return; await open.first().locator(".answers button").first().click(); await expect(open).toHaveCount(n - 1); }
+  await item(page, /^Letters/);
+  for (let i = 0; i < 5; i++) {
+    const open = page.locator(".card-big .answers button");
+    if (!(await open.count())) break;
+    const was = await page.locator(".call .brief-text").textContent();
+    await open.first().click();
+    await expect(page.locator(".call .brief-text", { hasText: was! })).toHaveCount(0);
+  }
 };
 
 test("take a seat, talk, find something out, and bring home an agreement", async ({ page }) => {
@@ -13,31 +20,30 @@ test("take a seat, talk, find something out, and bring home an agreement", async
   page.on("pageerror", (e) => problems.push(e.message));
   await page.goto("/crisis-room");
   await page.getByRole("link", { name: /The Sarrow River/ }).click();
-  await page.locator(".seats4").getByText("Korsa", { exact: true }).click();
+  await page.locator(".lineup").getByText("Korsa", { exact: true }).click();
   await page.getByRole("button", { name: "Open Korsa's folder" }).click();
   await expect(page.getByText("We take nearly half as much again as the Accord allows.")).toBeVisible();
   await expect(page.locator("body")).not.toContainText("Clause 14");
-  await room(page, /^The wall/);
   await letters(page);
-  await room(page, /^People/);
+  await talk(page, "Ardevan");
   await page.getByLabel(/What do you want to say to Ilse/).fill("Would you take five years to fill the dam?");
   await page.getByRole("button", { name: "Say it" }).click();
   await expect(page.getByText("Five years is the plan, and the plan is public", { exact: false })).toBeVisible();
   await page.getByRole("button", { name: "Give your word" }).click();
   await expect(page.getByText("You've given your word on the filling")).toBeVisible();
-  await room(page, /^Papers/);
+  await item(page, /^Papers/);
   await page.getByRole("button", { name: /^See|How full is the reservoir/ }).first().click();
   await expect(page.getByText("You're waiting for an answer.", { exact: false })).toBeVisible();
   await page.getByRole("button", { name: "End the day" }).click();
   await expect(page.locator("h1")).toHaveText("Tuesday 4 March");
   await page.reload();
   await letters(page);
-  await room(page, /^Papers/);
+  await item(page, /^Papers/);
   await page.getByRole("button", { name: /^Kessin from orbit/ }).click();
   await page.getByLabel("Put it beside").selectOption({ label: "Statement on the filling of Kessin" });
   await page.getByRole("button", { name: "They can't both be right" }).click();
   await expect(page.getByText("The satellite says about 30", { exact: false })).toBeVisible();
-  await room(page, /^People/);
+  await talk(page, "Ardevan");
   await page.getByLabel(/What do you want to say to Ilse/).fill("I think that you should see this.");
   await page.getByLabel("Show them a paper").selectOption({ label: "Kessin from orbit" });
   await page.getByRole("button", { name: "Say it" }).click();
@@ -47,12 +53,11 @@ test("take a seat, talk, find something out, and bring home an agreement", async
     await expect(page.locator("h1")).toContainText(day);
     await letters(page);
     for (const who of ["Ardevan", "Merenia", "Valtessa"]) {
-      await room(page, /^People/);
-      await page.getByRole("tab", { name: new RegExp(`^${who}`) }).click();
-      const said = await page.locator(".from-them").count();
+      await talk(page, who);
+      const said = await page.locator(".from-me").count();
       await page.locator("#say-it").fill("What would you give in return?");
       await page.getByRole("button", { name: "Say it" }).click();
-      await expect(page.locator(".from-them")).toHaveCount(said + 1);
+      await expect(page.locator(".from-me")).toHaveCount(said + 1);
     }
   }
   for (let i = 0; i < 2 && !(await page.getByRole("button", { name: "Go to the table" }).count()); i++) { const was = await page.locator("h1").textContent(); await page.getByRole("button", { name: /^End the day/ }).click(); await expect(page.locator("h1")).not.toHaveText(was!); await letters(page); }

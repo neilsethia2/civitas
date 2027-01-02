@@ -213,8 +213,8 @@ export function Bar() {
 export function Foot() {
   return (
     <footer className="foot">
-      <p>Civitas. Everything you do here is kept in this browser and nowhere else.</p>
-      <Go to="/sources">Where it all comes from</Go>
+      <p>Civitas</p>
+      <Go to="/sources">About</Go>
     </footer>
   );
 }

@@ -3,7 +3,7 @@
 import { snapshot } from "./store";
 
 let ctx: AudioContext | null = null;
-export function play(kind: "right" | "wrong" | "page") {
+export function play(kind: "right" | "wrong" | "page" | "stamp" | "ring") {
   const { sound, volume } = snapshot().settings;
   if (!sound || volume === 0) return;
   try {
@@ -27,6 +27,8 @@ export function play(kind: "right" | "wrong" | "page") {
     };
     if (kind === "right") { tone(523.25, 0, 0.5); tone(783.99, 0.1, 0.7); }
     if (kind === "wrong") tone(146.83, 0, 0.28, "triangle");
+    if (kind === "stamp") { tone(92, 0, 0.16, "triangle"); tone(61, 0.02, 0.22); }
+    if (kind === "ring") for (const at of [0, 0.09, 0.18, 0.27]) tone(at % 0.18 < 0.05 ? 1174 : 1396, at, 0.09, "triangle");
     if (kind === "page") {
       const n = ctx.createBufferSource();
       const b = ctx.createBuffer(1, ctx.sampleRate * 0.12, ctx.sampleRate);

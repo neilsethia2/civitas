@@ -2,7 +2,9 @@
 import { useState } from "react";
 import type { CrisisResult, CrisisView, Dossier } from "../../../server/crisis";
 import { Go } from "../../platform";
-import { nameOf, Wall } from "./common";
+import { useYou } from "../../people/dresser";
+import { Person } from "../../people/person";
+import { envoyLook, nameOf, Wall } from "./common";
 
 function Path({ m, bad }: { m: CrisisResult["meters"][number]; bad: number }) {
   const W = 320, H = 120, all = [...m.path, ...m.base], lo = Math.min(...all), hi = Math.max(...all), s = hi - lo || 1;
@@ -18,16 +20,18 @@ function Path({ m, bad }: { m: CrisisResult["meters"][number]; bad: number }) {
 }
 export function Outcome({ d, v, r, name, onAgain }: { d: Dossier; v: CrisisView; r: CrisisResult; name: string; onAgain: () => void }) {
   const [who, setWho] = useState(d.seats.find((s) => s.id !== v.seat)!.id);
+  const you = useYou();
   const card = r.cards.find((c) => c.seat === who)!;
   const text = (k: string, o: string) => { const c = v.clauses.find((x) => x.id === k)!; return [c.title, c.options.find((x) => x.id === o)?.label ?? ""] as const; };
   return (
     <div className="outcome crisis-out">
       <header className="score-head">
+        <div className="farewell">{d.seats.filter((s) => s.id !== v.seat).slice(0, 2).map((s) => <Person key={s.id} look={envoyLook(d.id, s.id)} mood={r.signed.includes(s.id) ? "glad" : "cross"} />)}<Person className="lead-one" look={you} mood={r.deal ? "glad" : "cross"} label="You" />{d.seats.filter((s) => s.id !== v.seat).slice(2).map((s) => <Person key={s.id} flip look={envoyLook(d.id, s.id)} mood={r.signed.includes(s.id) ? "glad" : "cross"} />)}</div>
         <p>{d.title}. {name ? `${name}, for ` : "For "}{nameOf(d, v.seat)}</p>
         <h1><span className="fig">{r.total}</span><small>out of 100</small></h1>
         <p className="remark">{!r.deal ? "There's no agreement. Everybody was very polite about it at the airport." : r.signed.length === d.seats.length ? "Everybody signed." : `${d.seats.filter((s) => !r.signed.includes(s.id)).map((s) => s.name).join(" and ")} didn't sign. The others did, and it's enough.`}</p>
         <p className="small">{r.xp} XP.</p>
-        <div className="moves"><button className="btn gold" onClick={onAgain}>Sit somewhere else</button><Go to="/crisis-room" className="btn line">Another crisis</Go></div>
+        <div className="moves"><button className="chunky" onClick={onAgain}>Sit somewhere else</button><Go to="/crisis-room" className="btn line">Another crisis</Go></div>
       </header>
       {r.deal && <section><h2>What was signed</h2><ol className="signedlist">{Object.entries(r.deal).map(([k, o]) => { const [a, b] = text(k, o); return <li key={k}><b>{a}</b><span>{b}</span></li>; })}</ol>{r.note && <p>With a statement at the end, which doesn&apos;t bind anyone: &quot;{r.note}&quot;</p>}<p className="small">Signed by {r.signed.map((s) => nameOf(d, s)).join(", ")}.</p></section>}
       <section><h2>The next five years</h2><p>{r.badYear} The pale line is what would have happened if you&apos;d all stayed at home.</p><div className="three">{r.meters.map((m) => <Path key={m.id} m={m} bad={3} />)}</div>
