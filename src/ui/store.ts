@@ -108,7 +108,9 @@ function read(): Memory {
     if (!raw) return BLANK;
     const m = JSON.parse(raw) as Partial<Memory>;
     if (m.v !== 1) return BLANK;
-    return { ...BLANK, ...m, settings: { ...BLANK.settings, ...m.settings } };
+    // Files left open before the cases had levels can't be carried on.
+    const probes = Object.fromEntries(Object.entries(m.probes ?? {}).filter(([, p]) => "level" in p.view));
+    return { ...BLANK, ...m, probes, settings: { ...BLANK.settings, ...m.settings } };
   } catch {
     return BLANK;
   }

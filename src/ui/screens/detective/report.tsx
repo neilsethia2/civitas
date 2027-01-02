@@ -76,7 +76,7 @@ export function ReportDesk({ id, open, act, busy }: Night) {
       <section className="part"><h3>What else could explain it?</h3><Area id="others" label="Other explanations" value={desk.others} onChange={(others) => onDesk(id, (d) => ({ ...d, others }))} hint="If the worst version isn't true, what is?" /></section>
       <section className="part"><h3>What don't you know?</h3><Area id="gaps" label="What you'd still want to find out" value={desk.gaps} onChange={(gaps) => onDesk(id, (d) => ({ ...d, gaps }))} hint="Who would you ask next? What paper ought to exist?" /></section>
       <section className="part">
-        {!view.strict && thin.length > 0 && <><h3>Before you file it</h3><ul className="thin">{thin.map((t) => <li key={t}>{t}</li>)}</ul></>}
+        {view.level !== "bad" && thin.length > 0 && <><h3>Before you file it</h3><ul className="thin">{thin.map((t) => <li key={t}>{t}</li>)}</ul></>}
         {sure ? <p className="sure">You can't change it afterwards. <button className="btn gold" disabled={busy} onClick={() => void file()}>File it</button><button className="btn text" onClick={() => setSure(false)}>Not yet</button></p>
           : <button className="btn gold" disabled={busy || undecided === view.allegations.length} onClick={() => setSure(true)}>File the report</button>}
       </section>

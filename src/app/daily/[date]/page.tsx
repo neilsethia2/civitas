@@ -6,5 +6,5 @@ import { Daily } from "@/ui/screens/play";
 export default async function Page({ params }: { params: Promise<{ date: string }> }) {
   const { date } = await params;
   if (!isDate(date)) notFound();
-  return <Frame room="reading"><Daily date={date} /></Frame>;
+  return <Frame room="rostrum"><Daily date={date} /></Frame>;
 }

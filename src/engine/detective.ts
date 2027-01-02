@@ -2,7 +2,7 @@
  * An investigation: asking for things while there are days left, and marking what comes out of it.
  * The board, the timeline and the report live on the player's desk until they're filed. Filing is the last action.
  */
-import type { Chair, Conclusion, Investigation, Lead, LinkKind, Pair, Status } from "../content/detective/types";
+import type { Chair, Conclusion, Investigation, Lead, Level, LinkKind, Pair, Status } from "../content/detective/types";
 import { closestTo } from "./court";
 import { quoteFor, touches, wordsOf } from "./ideas";
 
@@ -10,8 +10,14 @@ export type ProbeAction =
   | { t: "ask"; to: string; text: string }
   | { t: "lead"; id: string }
   | { t: "nudge" }
+  /** Put something you've got in front of somebody. */
+  | { t: "face"; to: string; with: string }
+  /** Deal with whatever has just turned up. */
+  | { t: "reply"; id: string }
+  /** Keep your head down for a day. */
+  | { t: "wait" }
   | { t: "file"; report: Report };
-export interface ProbeStart { caseId: string; chair: Chair; strict: boolean }
+export interface ProbeStart { caseId: string; chair: Chair; level: Level }
 export interface Tag { firsthand: boolean | null; official: boolean | null }
 export interface Finding { allegation: string; is: Conclusion | null; why: string; cites: string[] }
 export interface Report {
@@ -24,49 +30,112 @@ export interface Report {
   others: string;
   gaps: string;
 }
-export interface Asked { id: string; said: string; shut: boolean }
+export interface Asked { id: string; said: string; shut: boolean; /** Set when they were faced with something. */ faced?: string }
 export interface ProbeState {
   asked: Asked[];
   daysLeft: number;
   nudged: number;
+  /** How far word has got round, 0 to 10. */
+  heat: number;
+  /** Contacts who've stopped answering. */
+  closed: string[];
+  /** What's waiting to be dealt with, and what already has been. */
+  turn: string | null;
+  turns: { id: string; reply: string }[];
   say: { tone: "fine" | "miss"; text: string } | null;
   report: Report | null;
   /** The last action changed nothing and needn't be kept. */
   idle: boolean;
 }
-export const daysFor = (c: Investigation, s: ProbeStart) => (s.strict ? Math.round(c.days * 0.75) : c.days);
+export const LEVELS: Record<Level, { days: number; help: boolean; heat: number; xp: number }> = {
+  quiet: { days: 1.25, help: true, heat: 0, xp: 200 }, usual: { days: 1, help: true, heat: 1, xp: 300 }, bad: { days: 0.8, help: false, heat: 1.5, xp: 420 },
+};
+export const HOT = 10;
+export const daysFor = (c: Investigation, s: Pick<ProbeStart, "level">) => Math.round(c.days * LEVELS[s.level].days);
 const leadOf = (c: Investigation, id: string) => c.leads.find((l) => l.id === id);
 
 export function replayProbe(c: Investigation, start: ProbeStart, actions: readonly ProbeAction[]): ProbeState {
-  const s: ProbeState = { asked: [], daysLeft: daysFor(c, start), nudged: 0, say: null, report: null, idle: false };
+  const L = LEVELS[start.level];
+  const s: ProbeState = { asked: [], daysLeft: daysFor(c, start), nudged: 0, heat: 0, closed: [], turn: null, turns: [], say: null, report: null, idle: false };
+  const miss = (text: string) => { s.say = { tone: "miss", text }; };
+  const warm = (n: number) => { s.heat = Math.max(0, Math.min(HOT, Math.round((s.heat + n) * 2) / 2)); };
+  /** Once word has got right round, anybody who talks stops talking. */
+  const settle = () => {
+    if (s.heat >= HOT) for (const k of c.contacts) if ((c.pressure.loud[k.id] ?? 0) >= 2 && !s.closed.includes(k.id)) s.closed.push(k.id);
+    if (!L.heat || s.turn) return;
+    s.turn = c.pressure.turns.find((t) => !s.turns.some((x) => x.id === t.id) && s.heat >= t.at && (!t.after || s.asked.some((a) => a.id === t.after && !a.shut)))?.id ?? null;
+  };
   for (const a of actions) {
     s.say = null;
     s.idle = true;
     if (s.report) break;
-    if (a.t === "file") { s.report = a.report; s.idle = false; continue; }
-    if (a.t === "nudge") {
-      if (!start.strict && s.nudged < c.nudges.length) { s.nudged += 1; s.idle = false; }
+    if (a.t === "file") { s.report = a.report; s.turn = null; s.idle = false; continue; }
+    if (a.t === "reply") {
+      const turn = c.pressure.turns.find((t) => t.id === s.turn);
+      const r = turn?.replies.find((x) => x.id === a.id);
+      if (!turn || !r) continue;
+      if ((r.days ?? 0) > s.daysLeft) { miss("You haven't got the time for that."); continue; }
+      s.daysLeft -= r.days ?? 0;
+      s.closed.push(...(r.shuts ?? []).filter((x) => !s.closed.includes(x)));
+      s.turns.push({ id: turn.id, reply: r.id });
+      s.turn = null;
+      warm(r.heat ?? 0);
+      // One thing at a time. The next can wait until you've asked somebody something.
+      if (s.heat >= HOT) settle(), (s.turn = null);
+      s.say = { tone: "fine", text: r.after };
+      s.idle = false;
       continue;
     }
-    const found: Lead | null | undefined = a.t === "lead" ? (start.strict ? null : leadOf(c, a.id)) : closestTo(a.text, c.leads.filter((l) => l.to === a.to));
-    if (!found) { s.say = { tone: "miss", text: "They don't follow, or there's nothing under that heading. It hasn't cost you any time. Try asking about one particular thing." }; continue; }
-    if (s.asked.some((x) => x.id === found.id)) { s.say = { tone: "miss", text: "You've already had an answer to that." }; continue; }
-    const cost = c.contacts.find((x) => x.id === found.to)!.days;
-    if (cost > s.daysLeft) { s.say = { tone: "miss", text: "There isn't time. You'd have to file without the answer." }; continue; }
-    s.daysLeft -= cost;
+    if (s.turn) { miss("Deal with what's in front of you first."); continue; }
+    if (a.t === "nudge") {
+      if (L.help && s.nudged < c.nudges.length) { s.nudged += 1; s.idle = false; }
+      continue;
+    }
+    if (a.t === "wait") {
+      if (!L.heat || !s.heat) { miss("Nobody's looking for you. There's nothing to hide from."); continue; }
+      if (!s.daysLeft) { miss("You haven't got a day to lose."); continue; }
+      s.daysLeft -= 1;
+      warm(-3);
+      s.say = { tone: "fine", text: "You take a day at home with the phone off. People find something else to talk about." };
+      s.idle = false;
+      continue;
+    }
+    const to = a.t === "lead" ? leadOf(c, a.id)?.to : a.to;
+    const who = c.contacts.find((x) => x.id === to);
+    if (!who) continue;
+    if (s.closed.includes(who.id)) { miss("It rings and rings. They aren't speaking to you any more."); continue; }
+    const loud = (c.pressure.loud[who.id] ?? 0) * L.heat;
+    if (a.t === "face") {
+      const k = c.pressure.cracks.find((x) => x.to === who.id && x.with.includes(a.with));
+      if (k && s.asked.some((x) => x.id === k.id)) { miss("They've said all that they're going to say about that."); continue; }
+      if (s.daysLeft < 1) { miss("You're out of time."); continue; }
+      if (!holding(c, s).passages.has(a.with)) continue;
+      s.daysLeft -= 1;
+      s.idle = false;
+      if (k) { s.asked.push({ id: k.id, said: "", shut: false, faced: a.with }); warm(loud + L.heat); s.say = { tone: "fine", text: "" }; } else { warm(loud + L.heat); miss("They read it, twice, and hand it back. \"And?\" It's cost you a day, and now they know what you've got."); }
+      settle();
+      continue;
+    }
+    const found: Lead | null | undefined = a.t === "lead" ? (L.help ? leadOf(c, a.id) : null) : closestTo(a.text, c.leads.filter((l) => l.to === a.to));
+    if (!found) { miss("They don't follow, or there's nothing under that heading. It hasn't cost you any time. Try asking about one particular thing."); continue; }
+    if (s.asked.some((x) => x.id === found.id)) { miss("You've already had an answer to that."); continue; }
+    if (who.days > s.daysLeft) { miss("There isn't time. You'd have to file without the answer."); continue; }
+    s.daysLeft -= who.days;
     s.asked.push({ id: found.id, said: a.t === "ask" ? a.text : found.what, shut: !!found.only && found.only !== start.chair });
+    warm(loud);
     s.say = { tone: "fine", text: "" };
     s.idle = false;
+    settle();
   }
   return s;
 }
 
 /** The papers and answers this player has actually got. */
 export function holding(c: Investigation, s: Pick<ProbeState, "asked">) {
-  const open = s.asked.filter((a) => !a.shut).map((a) => leadOf(c, a.id)!);
+  const open = s.asked.filter((a) => !a.shut && !a.faced).map((a) => leadOf(c, a.id)!);
   const sent = new Set(open.map((l) => l.paper).filter(Boolean));
   const papers = c.papers.filter((p) => !c.later.includes(p.id) || sent.has(p.id));
-  const passages = new Set([...papers.flatMap((p) => p.body.map((_b, i) => `${p.id}.${i + 1}`)), ...open.map((l) => l.id)]);
+  const passages = new Set([...papers.flatMap((p) => p.body.map((_b, i) => `${p.id}.${i + 1}`)), ...open.map((l) => l.id), ...s.asked.filter((a) => a.faced).map((a) => a.id)]);
   return { papers, passages };
 }
 
@@ -161,4 +230,4 @@ export function assessProbe(c: Investigation, s: ProbeState): ProbeMarks {
   }
   return { total: Math.min(100, criteria.reduce((t, x) => t + x.score, 0)), criteria, links };
 }
-export const probeXp = (strict: boolean, total: number) => Math.round((strict ? 320 : 280) * (0.4 + 0.6 * (total / 100)));
+export const probeXp = (level: Level, total: number) => Math.round(LEVELS[level].xp * (0.4 + 0.6 * (total / 100)));

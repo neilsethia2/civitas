@@ -1,4 +1,5 @@
 "use client";
+import { Masthead } from "../../city";
 import { Person } from "../../people/person";
 import { Go } from "../../platform";
 import { useMemory, useReady } from "../../store";
@@ -12,8 +13,8 @@ export function Countries() {
   const m = useMemory();
   const ready = useReady();
   return (
+    <><Masthead id="prime-minister" title="The Prime Minister Simulator" line="You've got the job. The last one left you a note, and it isn't kind." />
     <div className="countries">
-      <h1>The Prime Minister Simulator</h1>
       {error && <p className="trouble" role="alert">{error}</p>}
       <ul className="doors">{packs ? packs.map((p) => {
         const t = ready ? m.terms[p.id] : undefined;
@@ -25,6 +26,6 @@ export function Countries() {
             <div className="doorplate"><div><h2>{p.country}</h2><p>{dateOf(p, going ? t.view.month : 0)}. {p.title}</p></div><span className="chunky">{going ? "Carry on" : past ? "Play again" : "Play"}</span></div>
           </Go></li>);
       }) : [0, 1].map((i) => <li key={i}><span className="bone" /></li>)}</ul>
-    </div>
+    </div></>
   );
 }

@@ -4,5 +4,5 @@ import { Frame } from "@/ui/parts";
 
 export const metadata: Metadata = { title: "Practise" };
 export default function Page() {
-  return <Frame room="reading"><Practice /></Frame>;
+  return <Frame room="rostrum"><Practice /></Frame>;
 }

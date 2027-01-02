@@ -2,6 +2,7 @@
  * Everything Who Said It? can be asked to do. This is the only code that sees the answers
  * and the player's moves together, and it decides what the player is allowed to be told.
  */
+import { THINGS } from "../content/who-said-it/things";
 import { z } from "zod";
 import { KNOWN_NAMES } from "../content/figures";
 import { CATEGORIES, FORMATS, type Question, type Source } from "../content/types";
@@ -84,6 +85,9 @@ export interface Reveal {
   approved: boolean;
   mark: Mark;
   score: number;
+  /** What's under the cloth. Missing from answers saved before there was one. */
+  thing?: string;
+  thingName?: string;
 }
 
 export interface QuestionView {
@@ -153,6 +157,7 @@ function reveal(q: Question, state: State, i: number): Reveal {
     prompt: q.prompt, answer: q.answer, format: q.format, category: q.category, region: q.region,
     date: q.date, place: q.place, at: q.at, occasion: q.occasion, context: q.context, note: q.note ?? null,
     sources: q.sources, approved: q.review.status === "approved", mark: markOf(s), score: scoreOf(s),
+    thing: THINGS[q.id]?.[0], thingName: THINGS[q.id]?.[1],
   };
 }
 

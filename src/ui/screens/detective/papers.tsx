@@ -5,15 +5,20 @@ import type { LinkKind } from "../../../content/detective/types";
 import type { PaperView } from "../../../server/detective";
 import { plural } from "../../parts";
 import { play } from "../../sound";
-import { join, onDesk, pin, TIES, tie, unpin, type Night } from "./common";
+import type { Mood } from "../../people/draw";
+import { useYou } from "../../people/dresser";
+import { Person } from "../../people/person";
+import { suspect } from "../../people/suspects";
+import { join, onDesk, passageOf, pin, TIES, tie, unpin, type Night } from "./common";
+import { Eyes } from "./night";
 
 export interface Tying { from: string; as: LinkKind }
-type Props = Night & { tying: Tying | null; setTying: (t: Tying | null) => void; show: { paper: string; n: number } | null; setShow: (s: null) => void };
+type Props = Night & { tying: Tying | null; setTying: (t: Tying | null) => void; show: { paper: string; n: number } | null; setShow: (s: null) => void; tab: FolderTab; setTab: (t: FolderTab) => void };
+export type FolderTab = "story" | "papers" | "ask";
 const TABS = [["story", "The story"], ["papers", "Papers"], ["ask", "Ask around"]] as const;
 
-export function Papers({ id, open, act, busy, tying, setTying, show, setShow }: Props) {
+export function Papers({ id, open, act, busy, tying, setTying, show, setShow, tab, setTab }: Props) {
   const { view, desk } = open;
-  const [tab, setTab] = useState<(typeof TABS)[number][0]>("story");
   const [doc, setDoc] = useState<string | null>(null);
   const [picked, pick] = useState<string | null>(null);
   const [news, setNews] = useState<string | null>(null);
@@ -25,7 +30,7 @@ export function Papers({ id, open, act, busy, tying, setTying, show, setShow }: 
     if (!show) return;
     if (show.paper) { setTab("papers"); setDoc(show.paper); pick(`${show.paper}.${show.n}`); } else { setTab("ask"); }
     setShow(null);
-  }, [show, setShow]);
+  }, [show, setShow, setTab]);
 
   const choose = (at: string) => {
     setNews(null);
@@ -91,34 +96,50 @@ function Tags({ paper, id, tag }: { paper: PaperView; id: string; tag?: { firsth
   </div>;
 }
 
-function Ask({ open, act, busy, para, openPaper }: Night & { para: (at: string, text: string, n: ReactNode) => ReactNode; openPaper: (p: string) => void }) {
-  const { view } = open;
+function Ask({ id, open, act, busy, para, openPaper }: Night & { para: (at: string, text: string, n: ReactNode) => ReactNode; openPaper: (p: string) => void }) {
+  const { view, desk } = open;
   const [to, setTo] = useState(view.contacts[0]!.id);
   const [text, setText] = useState("");
   const [help, setHelp] = useState(false);
+  const [facing, setFacing] = useState(false);
+  const you = useYou();
   const who = view.contacts.find((c) => c.id === to)!;
+  const gone = view.closed.includes(to);
+  const heard = view.answers.filter((a) => a.to === to);
   const prompts = view.prompts.filter((p) => p.to === to);
-  const send = async (say?: string) => { const v = await act(say ? { t: "lead", id: say } : { t: "ask", to, text }); if (v?.say?.tone === "fine") { setText(""); play("right"); } };
-  const mine = [...view.answers].reverse();
+  const mood = (k: string): Mood => (view.closed.includes(k) ? "furious" : view.answers.some((a) => a.to === k && a.faced) ? "cross" : view.answers.some((a) => a.to === k) ? "calm" : "wary");
+  const send = async (say?: string) => { const v = await act(say ? { t: "lead", id: say } : { t: "ask", to, text }); if (v?.say?.tone === "fine") { setText(""); setHelp(false); play(v.turn ? "ring" : "right"); } };
+  const face = async (at: string) => { const v = await act({ t: "face", to, with: at }); setFacing(false); play(v?.say?.tone === "fine" ? "stamp" : "wrong"); };
   const out = view.daysLeft < who.days;
+  const stuck = !!view.turn;
+  const cards = desk.pins.filter((p) => passageOf(view, desk, p));
   return <>
     <h2>Ask around</h2>
-    <p className="left">{view.daysLeft ? `${plural(view.daysLeft, "day")} left.` : "You're out of time."}</p>
-    <div className="contacts" role="radiogroup" aria-label="Who to ask">{view.contacts.map((c) => <label key={c.id}><input type="radio" name="contact" checked={to === c.id} onChange={() => { setTo(c.id); setHelp(false); }} /><span><b>{c.name}</b>{c.who}</span></label>)}</div>
-    <form className="put" onSubmit={(e) => { e.preventDefault(); if (text.trim().length > 2) void send(); }}>
-      <label htmlFor="ask-what">What do you want to know from {who.name}?</label>
-      <div><input id="ask-what" value={text} maxLength={400} onChange={(e) => setText(e.target.value)} placeholder="In your own words" autoComplete="off" /><button className="btn gold" disabled={busy || out || text.trim().length < 3}>Ask</button></div>
-      <p className="caption">{out ? `This would take ${plural(who.days, "day")} and you haven't got ${who.days === 1 ? "one" : "them"}.` : `An answer takes ${plural(who.days, "day")}. If they don't understand you it costs nothing.`}</p>
-    </form>
-    {view.say?.tone === "miss" && <p className="miss" role="status">{view.say.text}</p>}
-    {!view.strict && prompts.length > 0 && (help ? <div className="asks">{prompts.map((p) => <button key={p.id} disabled={busy || out} onClick={() => void send(p.id)}>{p.what}</button>)}</div> : <button className="btn text" onClick={() => setHelp(true)}>What could I ask them?</button>)}
-    {mine.length > 0 && <><h3>What you've heard</h3><ol className="transcript">{mine.map((a) => <li key={a.id}>
-      <p className="q">You asked {view.contacts.find((c) => c.id === a.to)?.name}: {a.said}</p>
-      {a.shut ? <p className="a">{a.text}</p> : para(a.id, a.text, "\u201C")}
-      {a.paper && <button className="btn text" onClick={() => openPaper(a.paper!)}>Read what they sent: {view.papers.find((p) => p.id === a.paper)?.name}</button>}
-    </li>)}</ol></>}
-    {!view.strict && <><h3>Mags, at the next desk</h3>
-      {view.nudges.length ? <ul className="mags">{view.nudges.map((n) => <li key={n}>{n}</li>)}</ul> : <p>She's been doing this for thirty years. She won't tell you the answer, but she'll tell you where she'd look.</p>}
-      {view.nudgesLeft > 0 ? <button className="btn line" disabled={busy} onClick={() => void act({ t: "nudge" })}>{view.nudges.length ? "Ask her again" : "Ask Mags"}</button> : <p className="caption">"That's all I've got. Go home and sleep on it."</p>}</>}
+    <div className="line-up" role="radiogroup" aria-label="Who to ask">{view.contacts.map((c, i) => <label key={c.id} className={view.closed.includes(c.id) ? "gone" : ""}><input type="radio" name="contact" checked={to === c.id} onChange={() => { setTo(c.id); setHelp(false); setFacing(false); play("page"); }} /><span><Person look={suspect(`${view.caseId}.${c.id}`)} mood={mood(c.id)} crop="bust" flip={i % 2 === 1} /><b>{c.name}</b></span></label>)}</div>
+    <div className="parley">
+      <div className="them"><Person look={suspect(`${view.caseId}.${to}`)} mood={mood(to)} crop="seated" /><p><b>{who.name}</b>{who.who}</p></div>
+      {heard.length > 0 && <ol className="transcript">{heard.map((a) => <li key={a.id}>
+        <div className="mine"><p>{a.faced ? <>You put this in front of them. <em>{passageOf(view, desk, a.faced)?.text}</em></> : a.said}</p><Person look={you} crop="bust" flip /></div>
+        {a.shut ? <p className="a">{a.text}</p> : para(a.id, a.text, "\u201C")}
+        {a.paper && <button className="chunky small" onClick={() => openPaper(a.paper!)}>Read what they sent</button>}
+      </li>)}</ol>}
+      {gone ? <p className="miss" role="status">They aren't speaking to you any more.</p> : <form className="put" onSubmit={(e) => { e.preventDefault(); if (text.trim().length > 2) void send(); }}>
+        <label htmlFor="ask-what">What do you want to know from {who.name}?</label>
+        <div><input id="ask-what" value={text} maxLength={400} onChange={(e) => setText(e.target.value)} placeholder="In your own words" autoComplete="off" /><button className="chunky" disabled={busy || out || stuck || text.trim().length < 3}>Ask</button></div>
+        <p className="caption">{out ? `This would take ${plural(who.days, "day")} and you haven't got ${who.days === 1 ? "one" : "them"}.` : `Takes ${plural(who.days, "day")}.`}</p>
+      </form>}
+      {view.say?.tone === "miss" && <p className="miss" role="status">{view.say.text}</p>}
+      {!gone && <div className="tactics">
+        {view.level !== "bad" && prompts.length > 0 && <button className="chunky small" aria-expanded={help} onClick={() => { setHelp(!help); setFacing(false); }}>What could I ask?</button>}
+        <button className="chunky small red" aria-expanded={facing} disabled={view.daysLeft < 1 || stuck} onClick={() => { setFacing(!facing); setHelp(false); }}>Put something in front of them</button>
+      </div>}
+      {help && !gone && <div className="asks">{prompts.map((p) => <button key={p.id} disabled={busy || out || stuck} onClick={() => void send(p.id)}>{p.what}</button>)}</div>}
+      {facing && !gone && <div className="facing"><p>{cards.length ? "Which one? It takes a day, and then they know that you've got it." : "Pin something up first. Then you can put it on the table."}</p>{cards.map((at) => { const p = passageOf(view, desk, at)!; return <button key={at} disabled={busy} onClick={() => void face(at)}><span>{p.text}</span><small>{p.where}</small></button>; })}</div>}
+    </div>
+    {view.level !== "quiet" && view.heat > 0 && <div className="liehow"><Eyes heat={view.heat} /><button className="chunky small" disabled={busy || !view.daysLeft || stuck} onClick={() => void act({ t: "wait" })}>Keep your head down for a day</button></div>}
+    {view.happened.length > 0 && <details className="doorbook"><summary>Who's been to the door</summary><ol>{view.happened.map((h) => <li key={h.title}><b>{h.title}</b><p>{h.label} {h.after}</p></li>)}</ol></details>}
+    {view.level !== "bad" && <div id="mags" className="magsbox"><Person look={suspect("mags")} crop="bust" /><div><h3>Mags, at the next desk</h3>
+      {view.nudges.length ? <ul className="mags">{view.nudges.map((n) => <li key={n}>{n}</li>)}</ul> : <p>Thirty years of this. She'll tell you where she'd look.</p>}
+      {view.nudgesLeft > 0 ? <button className="chunky small" disabled={busy || stuck} onClick={() => void act({ t: "nudge" })}>{view.nudges.length ? "Ask her again" : "Ask Mags"}</button> : <p className="caption">"That's all I've got. Go home and sleep on it."</p>}</div></div>}
   </>;
 }

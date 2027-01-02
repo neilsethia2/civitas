@@ -1,5 +1,6 @@
 /** Short forms for writing an investigation. */
 import { any, checked, ideas, split } from "../constitution/write";
+import { PRESSURE } from "./pressure";
 import type { Allegation, Chair, Conclusion, Investigation, Lead, LinkKind, Pair, Paper, Point, Status } from "./types";
 
 /** kind is two letters: f (first hand) or r (repeats), then o (official) or u (unofficial). */
@@ -16,4 +17,4 @@ export const claim = (at: string, is: Status, why: string) => ({ at, is, why });
 export const pair = (a: string, b: string, why: string): Pair => ({ a: split(a), b: split(b), why });
 export const trap = (as: LinkKind, a: string, b: string, why: string) => ({ ...pair(a, b, why), as });
 export const point = (say: string, ways: string): Point => ({ say, any: any(ways) });
-export const investigation = (c: Omit<Investigation, "review">): Investigation => ({ ...c, review: checked });
+export const investigation = (c: Omit<Investigation, "review" | "pressure"> & { pressure?: Investigation["pressure"] }): Investigation => ({ ...c, pressure: c.pressure ?? PRESSURE[c.id]!, review: checked });

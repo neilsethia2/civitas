@@ -3,6 +3,7 @@ import { useState } from "react";
 import { THEMES, themeOf, type Theme } from "../../../content/constitution/themes";
 import type { Jurisdiction } from "../../../content/constitution/types";
 import { Choice } from "../../parts";
+import { Masthead } from "../../city";
 import { usePlatform, Go } from "../../platform";
 import { useMemory, useReady } from "../../store";
 import { Tape } from "./case";
@@ -39,8 +40,8 @@ export function Library() {
   const decided = all.filter((x) => x.best).length;
 
   return (
+    <><Masthead id="constitution" title="The Constitution Challenge" line="You get the papers, the law and two good barristers who disagree. Then you have to decide." />
     <div className="library">
-      <header><h1>The Constitution Challenge</h1><p className="lead">You get the papers, the law and two good barristers who disagree. Nobody gives you the answer, because there isn't one. There are only judgments that hold together and judgments that don't.</p></header>
       {error && <p className="trouble" role="alert">{error}</p>}
       {cases && <div className="find">
         <Choice<Where> label="Country" value={look.where} onChange={(where) => change({ where })} options={[["all", "Anywhere"], ["india", "India"], ["uk", "UK"], ["us", "US"]]} />
@@ -58,14 +59,6 @@ export function Library() {
           {(role || best) && <p className="state">{role ? `Carry on as ${ROLE_NAMES[role].toLowerCase()}` : `Best so far ${best!.score}, as ${ROLE_NAMES[best!.role as keyof typeof ROLE_NAMES].toLowerCase()}`}</p>}
         </Go></li>)) : [0, 1, 2].map((i) => <li key={i}><span className="bone" /></li>)}</ul>
 
-      <section className="explain">
-        <h2>How it works</h2>
-        <p>The people and the facts are made up. The law isn't. Every judgment in the library is a real one, looked up and linked, and some of them are there to tempt you.</p>
-        <p>Read the file on one side and write on the other. Ask for more evidence, but you can't ask for everything. When two papers can't both be true, put them side by side. Then decide, and explain it to the side that lost.</p>
-        <p>You're marked on the questions you spotted, the law you used, the evidence you tied it to and how you treated the losing argument. You aren't marked on who you chose. The marking follows fixed rules and shows you the sentence each mark came from.</p>
-        <p>The courts aren't alike. In India, {HOW.india.charAt(0).toLowerCase() + HOW.india.slice(1)} In the UK, {HOW.uk.charAt(0).toLowerCase() + HOW.uk.slice(1)} In the US, {HOW.us.charAt(0).toLowerCase() + HOW.us.slice(1)}</p>
-        <p className="small">France comes later. Its public law works differently enough that the case needs someone who practises there to check it. Nothing here is legal advice, and no lawyer has reviewed these cases yet.</p>
-      </section>
-    </div>
+    </div></>
   );
 }

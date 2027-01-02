@@ -40,6 +40,14 @@ export interface Allegation {
 }
 export interface Pair { a: string[]; b: string[]; why: string }
 export interface Point { say: string; any: string[] }
+/** How hard the week is. Quiet: nobody notices you. Usual: people talk. Bad: fewer days, no help, and they talk faster. */
+export type Level = "quiet" | "usual" | "bad";
+export interface Reply { id: string; label: string; after: string; /** Days it costs. */ days?: number; /** How much more, or less, you're being noticed. */ heat?: number; /** Contacts who won't speak to you again. */ shuts?: string[] }
+/** Something that happens to you because of what you've been asking. */
+export interface Turn { id: string; /** How noticed you have to be. */ at: number; /** Or an answer you've had that brings it on. */ after?: string; who: string; title: string; body: string; replies: Reply[] }
+/** What somebody says when you put the right thing in front of them. It becomes a passage with the crack's own id. */
+export interface Crack { id: string; to: string; with: string[]; says: string }
+export interface Pressure { /** How far word travels when you ask each of them, 0 to 3. */ loud: Record<string, number>; turns: Turn[]; cracks: Crack[] }
 export interface Investigation {
   id: string;
   title: string;
@@ -59,6 +67,8 @@ export interface Investigation {
   later: string[];
   contacts: Contact[];
   leads: Lead[];
+  /* Everything about the pressure is kept back until it happens. */
+  pressure: Pressure;
   /* Everything below is kept back. */
   moments: { what: string; on: string; cites: string[] }[];
   claims: { at: string; is: Status; why: string }[];

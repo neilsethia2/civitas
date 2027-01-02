@@ -1,7 +1,7 @@
 "use client";
 /** What the detective's screens share: opening a file, sending a move, and the words used for things. */
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { Chair, Conclusion, LinkKind, Status } from "../../../content/detective/types";
+import type { Chair, Conclusion, Level, LinkKind, Status } from "../../../content/detective/types";
 import type { ProbeAction } from "../../../engine/detective";
 import { localDate } from "../../../engine/progress";
 import type { ProbeListing, ProbeReply, ProbeView } from "../../../server/detective";
@@ -11,6 +11,11 @@ import { BLANK_DESK, change, onProbe, openProbe, useMemory, type NightDesk, type
 export const CHAIRS: [Chair, string, string][] = [
   ["reporter", "A reporter", "People will say things to you that they'd never put in writing. Officials can turn you away."],
   ["auditor", "A public auditor", "You can see papers that reporters can't. People watch what they say to you."],
+];
+export const LEVELS: [Level, string, string, (days: number) => string][] = [
+  ["quiet", "A quiet week", "Nobody minds you asking. Extra days, and Mags at the next desk.", (d) => `${Math.round(d * 1.25)} days`],
+  ["usual", "An ordinary week", "People talk. Ask the wrong ones and somebody turns up at your door.", (d) => `${d} days`],
+  ["bad", "A bad week", "Fewer days, nobody to help, and word gets round fast.", (d) => `${Math.round(d * 0.8)} days`],
 ];
 export const ENDS: [Conclusion, string, string][] = [
   ["supported", "Supported", "The evidence shows it."],
@@ -30,6 +35,7 @@ export function passageOf(view: ProbeView, desk: NightDesk, id: string): { where
   const paper = view.papers.find((x) => x.id === p);
   if (paper && n) { const text = paper.body[Number(n) - 1]; return text ? { where: `${paper.name}, para ${n}`, text, paper: paper.id } : null; }
   const a = view.answers.find((x) => x.id === id && !x.shut);
+  if (a?.faced) return { where: `${view.contacts.find((c) => c.id === a.to)?.name}, when you put it to them`, text: a.text, paper: null };
   return a ? { where: `${view.contacts.find((c) => c.id === a.to)?.name}, in answer to you`, text: a.text, paper: null } : null;
 }
 
@@ -59,7 +65,7 @@ export function useProbe(id: string) {
     setError(null);
     try { const r = await send(); done(r); return r.view; } catch (e) { setError(e instanceof Error ? e.message : "Something went wrong."); return null; } finally { sending.current = false; setBusy(false); }
   }, []);
-  const begin = useCallback((chair: Chair, strict: boolean, keep: boolean) => run(() => probe({ op: "open", caseId: id, chair, strict }), (r) => {
+  const begin = useCallback((chair: Chair, level: Level, keep: boolean) => run(() => probe({ op: "open", caseId: id, chair, level }), (r) => {
     openProbe(id, { token: r.token, view: r.view, desk: keep && open ? open.desk : BLANK_DESK });
   }), [id, open, probe, run]);
   const token = open?.token;

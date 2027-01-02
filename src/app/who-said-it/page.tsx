@@ -4,5 +4,5 @@ import { Frame } from "@/ui/parts";
 
 export const metadata: Metadata = { title: "Who Said It?" };
 export default function Page() {
-  return <Frame room="reading"><WhoSaidIt /></Frame>;
+  return <Frame room="rostrum"><WhoSaidIt /></Frame>;
 }

@@ -9,7 +9,8 @@ import { handleCrisis, type CrisisSave } from "../src/server/crisis";
 import { handleTerm, type TermSave } from "../src/server/pm";
 import { handleProbe, type ProbeSave } from "../src/server/detective";
 import { PlatformContext, type Api, type CourtApi, type Platform, type ProbeApi, type TermApi, type CrisisApi } from "../src/ui/platform";
-import { Home, Notebook, Practice, Preferences, Profile, Sources, WhoSaidIt } from "../src/ui/screens/pages";
+import { Home } from "../src/ui/screens/home";
+import { Notebook, Practice, Preferences, Profile, Sources, WhoSaidIt } from "../src/ui/screens/pages";
 import { CasePage } from "../src/ui/screens/court/case";
 import { Library } from "../src/ui/screens/court/library";
 import { Crises } from "../src/ui/screens/crisis/library";
@@ -69,6 +70,6 @@ function App() {
   }, []);
   const platform = useMemo<Platform>(() => ({ path, href: toHash, go: (p) => { location.hash = toHash(p); }, api, court, probe, term, crisis, preview: true }), [path]);
   const known = ["/who-said-it", "/practice", "/notebook", "/profile", "/preferences", "/sources"].includes(path) || path.startsWith("/daily");
-  return <PlatformContext.Provider value={platform}><Frame room={path.startsWith("/constitution") ? "court" : path.startsWith("/detective") ? "night" : path.startsWith("/prime-minister") ? "office" : path.startsWith("/crisis-room") ? "wall" : known ? "reading" : "chamber"}><Screen key={path} path={path} /></Frame></PlatformContext.Provider>;
+  return <PlatformContext.Provider value={platform}><Frame room={path.startsWith("/constitution") ? "court" : path.startsWith("/detective") ? "night" : path.startsWith("/prime-minister") ? "office" : path.startsWith("/crisis-room") ? "wall" : /^\/(who|daily|practice)/.test(path) ? "rostrum" : known ? "reading" : "chamber"}><Screen key={path} path={path} /></Frame></PlatformContext.Provider>;
 }
 createRoot(document.getElementById("root")!).render(<App />);

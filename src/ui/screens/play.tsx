@@ -5,6 +5,7 @@ import { CATEGORIES, FORMATS } from "../../content/types";
 import { streak } from "../../engine/progress";
 import type { Action, Mark } from "../../engine/session";
 import type { PracticeOptions, QuestionView, Reveal, View } from "../../server/service";
+import { Plinth } from "../things";
 import { Countdown, longDate, MARK_WORDS, MarkIcon, Marks, plural, Quote, useToday } from "../parts";
 import { Go, usePlatform } from "../platform";
 import { play } from "../sound";
@@ -260,6 +261,7 @@ export function Table({ gameKey, begin, title, onAgain }: {
       </div>
       <AnimatePresence mode="wait">
         <motion.section key={view.index} className="question" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.3, ease }}>
+          <Plinth thing={q.reveal ? q.reveal.thing ?? "scroll" : undefined} name={q.reveal?.thingName} />
           <p className="kind">{FORMATS[q.format]} <span>{CATEGORIES[q.category]}</span></p>
           <Quote text={q.quote} opens={q.opens} ends={q.ends} />
           {q.claimed && <p className="claimed">Usually credited to <s>{q.claimed}</s></p>}

@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { INVESTIGATIONS } from "@/content/detective";
-import type { Chair, Conclusion, Investigation } from "@/content/detective/types";
+import type { Chair, Conclusion, Investigation, Level } from "@/content/detective/types";
 import { closestTo } from "@/engine/court";
 import { assessProbe, holding, replayProbe, type ProbeAction, type Report } from "@/engine/detective";
 import { handleProbe, type ProbeReply, type ProbeSave } from "@/server/detective";
 import { signedKeeper } from "@/server/token";
 
 const BLANK: Report = { tags: {}, sorted: {}, links: [], line: [], findings: [], others: "", gaps: "" };
-const passagesOf = (c: Investigation) => new Set([...c.papers.flatMap((p) => p.body.map((_b, i) => `${p.id}.${i + 1}`)), ...c.leads.map((l) => l.id)]);
+const passagesOf = (c: Investigation) => new Set([...c.papers.flatMap((p) => p.body.map((_b, i) => `${p.id}.${i + 1}`)), ...c.leads.map((l) => l.id), ...c.pressure.cracks.map((k) => k.id)]);
 const strings = (x: unknown, at = ""): [string, string][] =>
   typeof x === "string" ? [[at, x]] : Array.isArray(x) ? x.flatMap((v, i) => strings(v, `${at}[${i}]`)) : x && typeof x === "object" ? Object.entries(x).flatMap(([k, v]) => strings(v, `${at}.${k}`)) : [];
 
@@ -17,12 +17,12 @@ function asking(c: Investigation, chair: Chair): ProbeAction[] {
   const open = c.leads.filter((l) => !l.only || l.only === chair);
   const core = new Set(c.allegations.flatMap((a) => a.core));
   const ranked = [...open].sort((a, b) => Number(!!b.paper) - Number(!!a.paper) || Number(core.has(b.id)) - Number(core.has(a.id)));
-  let left = c.days;
+  let left = Math.round(c.days * 1.25);
   return ranked.filter((l) => { const n = cost(l.id); if (n > left) return false; left -= n; return true; }).map((l) => ({ t: "lead", id: l.id }));
 }
 const bestOf = (c: Investigation) => c.allegations.map((a) => (Object.entries(a.worth) as [Conclusion, number][]).sort((x, y) => y[1] - x[1])[0]![0]);
-function careful(c: Investigation, chair: Chair): Report {
-  const has = holding(c, replayProbe(c, { caseId: c.id, chair, strict: false }, asking(c, chair))).passages;
+function careful(c: Investigation, chair: Chair, acts = asking(c, chair), level: Level = "quiet"): Report {
+  const has = holding(c, replayProbe(c, { caseId: c.id, chair, level }, acts)).passages;
   const first = (ids: string[]) => ids.find((x) => has.has(x));
   const links = [...c.clashes.map((p) => ({ ...p, as: "clashes" as const })), ...c.backs.map((p) => ({ ...p, as: "backs" as const }))]
     .flatMap((p) => { const a = first(p.a), b = first(p.b); return a && b ? [{ a, b, as: p.as }] : []; });
@@ -34,7 +34,7 @@ function careful(c: Investigation, chair: Chair): Report {
     others: c.others.map((p) => p.say).join(" "), gaps: c.gaps.map((p) => p.say).join(" "),
   };
 }
-const mark = (c: Investigation, chair: Chair, report: Report, acts = asking(c, chair)) => assessProbe(c, replayProbe(c, { caseId: c.id, chair, strict: false }, [...acts, { t: "file", report }]));
+const mark = (c: Investigation, chair: Chair, report: Report, acts = asking(c, chair)) => assessProbe(c, replayProbe(c, { caseId: c.id, chair, level: "quiet" }, [...acts, { t: "file", report }]));
 
 describe.each(INVESTIGATIONS.map((c) => [c.id, c] as const))("the %s file", (_id, c) => {
   const real = passagesOf(c);
@@ -83,6 +83,56 @@ describe.each(INVESTIGATIONS.map((c) => [c.id, c] as const))("the %s file", (_id
   });
 });
 
+/** Somebody working through the same list with the pressure on, dealing with each visitor in the way that costs least. */
+function pushed(c: Investigation, chair: Chair, level: Level): ProbeAction[] {
+  const acts: ProbeAction[] = [];
+  const now = () => replayProbe(c, { caseId: c.id, chair, level }, acts);
+  const settle = () => { for (let s = now(); s.turn; s = now()) { const t = c.pressure.turns.find((x) => x.id === s.turn)!; acts.push({ t: "reply", id: [...t.replies].filter((r) => (r.days ?? 0) <= s.daysLeft).sort((a, b) => (a.shuts ? 5 : 0) + (a.days ?? 0) * 2 + (a.heat ?? 0) - ((b.shuts ? 5 : 0) + (b.days ?? 0) * 2 + (b.heat ?? 0)))[0]!.id }); } };
+  for (const a of asking(c, chair)) { const l = c.leads.find((x) => x.id === (a as { id: string }).id)!; acts.push(level === "bad" ? { t: "ask", to: l.to, text: l.what } : a); settle(); }
+  return acts;
+}
+describe.each(INVESTIGATIONS.map((c) => [c.id, c] as const))("the %s file under pressure", (_id, c) => {
+  const known = new Set(c.contacts.map((x) => x.id));
+  it("hangs together", () => {
+    expect(Object.keys(c.pressure.loud).sort()).toEqual([...known].sort());
+    for (const t of c.pressure.turns) {
+      expect(t.replies.some((r) => !r.days), t.id).toBe(true); // somebody with no time left can still answer
+      for (const r of t.replies) for (const k of r.shuts ?? []) expect(known.has(k), k).toBe(true);
+      const at = /^(\w+)\.(\w+)$/.exec(t.who);
+      if (at) { expect(at[1]).toBe(c.id); expect(known.has(at[2]!) || ["dost", "pell"].includes(at[2]!), t.who).toBe(true); } else expect(["solicitor", "fixer", "boss", "crowd"]).toContain(t.who);
+    }
+    expect(c.pressure.cracks.length).toBeGreaterThanOrEqual(2);
+    for (const k of c.pressure.cracks) expect(known.has(k.to), k.id).toBe(true);
+  });
+  it.each([["reporter", "usual", 82], ["auditor", "usual", 82], ["reporter", "bad", 62], ["auditor", "bad", 62]] as const)("can still be done by the %s in a %s week", (chair, level, least) => {
+    const acts = pushed(c, chair, level);
+    const report = careful(c, chair, acts, level);
+    const m = assessProbe(c, replayProbe(c, { caseId: c.id, chair, level }, [...acts, { t: "file", report }]));
+    expect(m.total, JSON.stringify(m.criteria.map((x) => [x.id, x.score]))).toBeGreaterThanOrEqual(least);
+  });
+  it("makes people notice you, and lets you hide", () => {
+    const loudest = Object.entries(c.pressure.loud).sort((a, b) => b[1] - a[1])[0]![0];
+    const asks = c.leads.filter((l) => l.to === loudest).map((l): ProbeAction => ({ t: "lead", id: l.id }));
+    const at = (level: Level, acts: ProbeAction[]) => replayProbe(c, { caseId: c.id, chair: "reporter", level }, acts);
+    expect(at("quiet", asks).heat).toBe(0);
+    expect(at("usual", asks.slice(0, 1)).heat).toBeGreaterThan(0);
+    expect(at("bad", [{ t: "ask", to: loudest, text: c.leads.find((l) => l.to === loudest)!.what }]).heat).toBeGreaterThan(at("usual", asks.slice(0, 1)).heat);
+  });
+  it("gives way when the right thing is put on the table, and not otherwise", () => {
+    for (const k of c.pressure.cracks) {
+      const start = { caseId: c.id, chair: "reporter" as const, level: "quiet" as const };
+      const given = new Set(c.papers.filter((p) => !c.later.includes(p.id)).map((p) => p.id));
+      const how = k.with.map((x) => ({ x, lead: given.has(x.split(".")[0]!) ? null : c.leads.find((l) => l.paper === x.split(".")[0]) ?? c.leads.find((l) => l.id === x) })).filter((h) => !h.lead?.only || h.lead.only === "reporter" );
+      expect(how.length, k.id).toBeGreaterThan(0);
+      const h = how[0]!;
+      const s = replayProbe(c, start, [...(h.lead ? [{ t: "lead" as const, id: h.lead.id }] : []), { t: "face", to: k.to, with: h.x }]);
+      expect(s.asked.at(-1)?.id, k.id).toBe(k.id);
+    }
+    const wrong = replayProbe(c, { caseId: c.id, chair: "reporter", level: "usual" }, [{ t: "face", to: c.pressure.cracks[0]!.to, with: "d1.1" }]);
+    if (!c.pressure.cracks[0]!.with.includes("d1.1")) { expect(wrong.asked).toHaveLength(0); expect(wrong.daysLeft).toBe(c.days - 1); }
+  });
+});
+
 it("doesn't always have the same answer", () => {
   const ends = INVESTIGATIONS.flatMap(bestOf);
   for (const k of ["supported", "partly", "insufficient", "contradicted"] as const) expect(ends.filter((e) => e === k).length, k).toBeGreaterThanOrEqual(3);
@@ -106,11 +156,15 @@ describe("the detective service", () => {
     expect(() => send({ op: "act", token: shut.token, action: { t: "file", report: BLANK } })).toThrow(/conclusion/);
   });
   it("stops when the days run out", () => {
-    let r = send({ op: "open", caseId: "bridge", chair: "auditor", strict: true });
+    let r = send({ op: "open", caseId: "bridge", chair: "auditor", level: "bad" });
     expect(r.view.days).toBe(7);
     expect(r.view.prompts).toEqual([]);
     for (const text of ["who owns the company", "emails from the bidders", "any contact with corran marine before the 9th", "anything"]) r = send({ op: "act", token: r.token, action: { t: "ask", to: text.startsWith("who") ? "registry" : "council", text } });
     expect(r.view.daysLeft).toBe(1);
+    expect(r.view.turn?.title).toBe("A letter, by hand");
+    expect(JSON.stringify(r.view)).not.toContain("five o'clock they've rung");
+    expect(send({ op: "act", token: r.token, action: { t: "ask", to: "corran", text: "are you related to the company" } }).view.say?.text).toMatch(/in front of you/);
+    r = send({ op: "act", token: r.token, action: { t: "reply", id: "bin" } });
     expect(send({ op: "act", token: r.token, action: { t: "ask", to: "corran", text: "are you related to the company" } }).view.daysLeft).toBe(0);
   });
 });

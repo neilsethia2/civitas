@@ -11,7 +11,7 @@ const { outputFiles } = await build({
 });
 const js = outputFiles[0].text.replaceAll("</script", "<\\/script");
 const baloo = readFileSync("node_modules/@fontsource-variable/baloo-2/files/baloo-2-latin-wght-normal.woff2").toString("base64");
-const css = `@font-face{font-family:"Baloo 2 Variable";font-weight:400 800;src:url(data:font/woff2;base64,${baloo}) format("woff2")}` + readFileSync("preview/dist/styles.css", "utf8");
+const css = `@font-face{font-family:"Baloo 2 Variable";font-weight:400 800;src:url(data:font/woff2;base64,${baloo}) format("woff2")}` + readFileSync("preview/dist/styles.css", "utf8") + readFileSync("src/ui/theme.css", "utf8");
 writeFileSync("preview/dist/index.html", `<!DOCTYPE html>
 <html lang="en-GB" data-look="auto" data-room="chamber">
 <head>

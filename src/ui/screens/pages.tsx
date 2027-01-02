@@ -1,12 +1,13 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import { GAMES } from "../../content/games";
 import { CATEGORIES, FORMATS, type Category, type Format } from "../../content/types";
 import { achievements, addDays, dayNumber, levelFor, longestStreak, streak } from "../../engine/progress";
 import type { PracticeOptions, Today } from "../../server/service";
 import {
-  Choice, Countdown, GameEmblem, longDate, MARK_WORDS, MarkIcon, Marks, plural, Quote, Seal, shortDate, useToday, WorldMap,
+  Choice, Countdown, longDate, MARK_WORDS, MarkIcon, Marks, plural, Quote, Seal, shortDate, useToday,
 } from "../parts";
+import { Masthead } from "../city";
+import { Plinth, Thing } from "../things";
 import { Go, usePlatform } from "../platform";
 import { play } from "../sound";
 import { BLANK, canSave, change, drop, EMBLEMS, INKS, setSetting, totalXp, useMemory, useReady, type Ink } from "../store";
@@ -28,11 +29,11 @@ function useTodaysCard() {
   return { today, card, error };
 }
 
-/* ---------- home ---------- */
+/* ---------- today's card ---------- */
 
 const BLANKS: Record<Format, string> = { speaker: "who?", event: "on what occasion?", institution: "which body?", context: "what had happened?", attribution: "who, really?" };
 
-function TodaySlip() {
+export function TodaySlip() {
   const { today, card, error } = useTodaysCard();
   const m = useMemory();
   const saved = today ? m.active[`daily:${today}`]?.view : undefined;
@@ -60,76 +61,44 @@ function TodaySlip() {
   );
 }
 
-export function Home() {
-  const m = useMemory();
-  const ready = useReady();
-  const entries = useMemo(() => Object.values(m.notebook), [m.notebook]);
-  const placed = entries.filter((e) => e.reveal.at).length;
-  return (
-    <>
-      <section className="hero">
-        <WorldMap entries={entries} />
-        <div className="hero-words">
-          <h1>Five games about how power works</h1>
-          <p>Govern a country, argue a case, settle a crisis, follow the paper trail. All five are open.</p>
-          <p className="map-key">{ready && placed > 0
-            ? `${placed === 1 ? "One quotation, pinned where it was" : `${placed} quotations, each pinned where it was`} first said. Tap a pin. The shading is where it's night right now.`
-            : "Every quotation you meet gets pinned here, where it was first said. The shading is where it's night right now."}</p>
-        </div>
-        <TodaySlip />
-      </section>
-      <section className="games" aria-labelledby="games-title">
-        <h2 id="games-title">The games</h2>
-        <ul>
-          {GAMES.map((g) => {
-            const body = <><GameEmblem name={g.emblem} /><div><h3>{g.name}</h3><p>{g.line}</p></div><span className="state">{g.open ? "Play" : g.state}</span></>;
-            return <li key={g.id} className={g.open ? "open" : ""}>{g.open ? <Go to={g.to}>{body}</Go> : <div>{body}</div>}</li>;
-          })}
-        </ul>
-      </section>
-    </>
-  );
-}
-
 /* ---------- Who Said It? ---------- */
 
 export function WhoSaidIt() {
   const { today, card } = useTodaysCard();
   const m = useMemory();
+  const ready = useReady();
   const past = useMemo(() => {
     if (!today) return [];
     const n = Math.min(30, dayNumber(today) - dayNumber(LAUNCH));
     return Array.from({ length: Math.max(0, n) }, (_, i) => addDays(today, -i - 1));
   }, [today]);
+  const met = ready ? Object.values(m.notebook).sort((a, b) => b.first.localeCompare(a.first)) : [];
+  const covered = Math.max(0, (card?.poolSize ?? 35) - met.length);
   return (
-    <div className="page">
-      <div className="landing">
-        <div>
-          <h1>Who Said It?</h1>
-          <p className="lead">Five quotations every day, and a blank line under each one. Nobody gives you four options. You type the answer.</p>
-          <div className="moves"><Go to="/daily" className="btn gold">Today's five</Go><Go to="/practice" className="btn line">Practise</Go></div>
-        </div>
+    <>
+      <Masthead id="who-said-it" title="Who Said It?" line="Somebody said it out loud, and it stuck. Who?" />
+      <div className="foyer">
         <TodaySlip />
+        <div className="card-big">
+          <h2>How it's scored</h2>
+          <ul className="rules">
+            <li><b>100</b><p>for a right answer first time. There's no clock.</p></li>
+            <li><b>-10</b><p>for each wrong answer. You get four tries.</p></li>
+            <li><b>-20</b><p>for each hint. There are three.</p></li>
+            <li><b>0</b><p>for anything half right. You'll be asked for the other half.</p></li>
+          </ul>
+          <div className="moves"><Go to="/practice" className="btn gold">Practise</Go></div>
+        </div>
       </div>
-
-      <h2>How it's scored</h2>
-      <ul className="rules">
-        <li><b className="fig">100</b><p>for a right answer first time. There's no clock.</p></li>
-        <li><b className="fig">-10</b><p>for each wrong answer. You get four tries.</p></li>
-        <li><b className="fig">-20</b><p>for each hint. There are three, and each says more than the last.</p></li>
-        <li><b className="fig">0</b><p>for anything half right. You'll be asked for the other half instead.</p></li>
-      </ul>
-      <p className="small">Surnames are fine when there's only one person you could mean. So are small spelling slips.</p>
-
-      <h2>Past days</h2>
-      {past.length ? (
-        <ul className="past">{past.map((d) => {
-          const p = m.played.find((x) => x.key === `daily:${d}`);
-          return <li key={d}><Go to={`/daily/${d}`}><span>{shortDate(d)}</span>{p ? <><Marks marks={p.marks} /><b className="fig">{p.score}</b></> : <em>Not played</em>}</Go></li>;
-        })}</ul>
-      ) : <p>Today's set is the first one. It'll be here tomorrow, along with any day you miss. Old days don't count towards your run.</p>}
-      {card && <p className="small">There are {card.poolSize} questions so far. Thirty make up the daily rotation, so the sets start again every six days until more are added.</p>}
-    </div>
+      <section className="gallery" aria-labelledby="gallery-title">
+        <h2 id="gallery-title">{met.length ? `${met.length} uncovered, ${covered} to go` : "Every answer takes the cloth off one"}</h2>
+        <ul>{met.map((e) => <li key={e.reveal.id}><Plinth thing={e.reveal.thing ?? "scroll"} name={e.reveal.answer} /></li>)}{Array.from({ length: Math.min(covered, met.length ? 6 : 8) }, (_, i) => <li key={i}><Plinth /></li>)}</ul>
+      </section>
+      {past.length > 0 && <section className="foyer one"><div className="card-big"><h2>Earlier days</h2><ul className="past">{past.map((d) => {
+        const p = m.played.find((x) => x.key === `daily:${d}`);
+        return <li key={d}><Go to={`/daily/${d}`}><span>{shortDate(d)}</span>{p ? <><Marks marks={p.marks} /><b className="fig">{p.score}</b></> : <em>Not played</em>}</Go></li>;
+      })}</ul></div></section>}
+    </>
   );
 }
 
@@ -219,6 +188,7 @@ export function Notebook() {
           {!list.length && <p>Nothing here matches that.</p>}
           <ol className="notes">{list.map((e) => (
             <li key={e.reveal.id}>
+              <Thing thing={e.reveal.thing ?? "scroll"} />
               <Quote text={e.reveal.quote} opens={e.reveal.opens} ends={e.reveal.ends} />
               <p className="note-who"><MarkIcon mark={e.best} /><b>{e.reveal.answer}</b></p>
               <details><summary>The story behind it</summary><About r={e.reveal} /></details>
@@ -328,7 +298,7 @@ export function Sources() {
       <h2>The Constitution Challenge</h2>
       <p>The people, places and papers in each case are invented, and so are a few of the Acts and by-laws. Those are marked as invented in the case file. The constitutions, the other statutes and every judgment in the library are real. Each one links to where it was looked up, under Law in the case file.</p>
       <p>They were checked against published judgments, official texts and reliable reports of them. Several were read in extract and not from first page to last, and no lawyer has gone through them yet. That has to happen before this opens to the public.</p>
-      <p>Your writing is marked by fixed rules that look for particular points. No AI reads it.</p>
+      <p>Your writing is marked by fixed rules that look for particular points. No AI reads it. Nothing in it is legal advice.</p>
       <h2>The Prime Minister Simulator</h2>
       <p>India in June 1991 and the United Kingdom in May 2010 begin with the real figures, and with what was really done afterwards. Each one links to where it was looked up. A few couldn't be traced, and those say so when you open the number. The ministers and everyone else who speaks are invented.</p>
       <p>What each decision does to each number is our own judgement. To keep it honest we ran the real decisions through the model, and the page before you take office prints what it got next to what happened. It's for seeing how things pull on each other. It can't tell you what would really have happened.</p>

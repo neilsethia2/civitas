@@ -5,6 +5,7 @@ import type { Game } from "../content/games";
 import { levelFor, localDate, msToMidnight, streak } from "../engine/progress";
 import type { Mark } from "../engine/session";
 import { LAND } from "./land";
+import { Carved } from "./city";
 import { Go, usePlatform } from "./platform";
 import { INKS, totalXp, useMemory, useReady, type Emblem, type Entry, type Ink } from "./store";
 
@@ -195,8 +196,7 @@ export function Bar() {
   return (
     <header className="bar">
       <Go to="/" className="wordmark">
-        <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M4 11L14 4l10 7M6 11h16M8 11v11M14 11v11M20 11v11M4 24h20" fill="none" stroke="currentColor" strokeWidth="1.800" strokeLinejoin="round" strokeLinecap="round" /></svg>
-        Civitas
+        <Carved />
       </Go>
       <nav aria-label="Main" ref={nav}>{LINKS.map(([to, name]) => <Go key={to} to={to}>{name}</Go>)}</nav>
       <div className="standing">
@@ -220,11 +220,11 @@ export function Foot() {
 }
 
 /** Puts the player's choices on the page and frames a screen. `room` picks the surroundings. */
-export function Frame({ room, children }: { room: "chamber" | "reading" | "court" | "night" | "office" | "wall"; children: ReactNode }) {
+export function Frame({ room, children }: { room: "chamber" | "reading" | "court" | "night" | "office" | "wall" | "rostrum"; children: ReactNode }) {
   const { settings: s } = useMemory();
   useEffect(() => {
     const r = document.documentElement;
-    r.dataset.room = room;
+    r.dataset.room = room === "rostrum" ? "reading" : room;
     r.dataset.look = s.look;
     r.dataset.size = s.size;
     r.dataset.lettering = s.lettering;

@@ -1,4 +1,5 @@
 "use client";
+import { Masthead } from "../../city";
 import { Person } from "../../people/person";
 import { Go } from "../../platform";
 import { useMemory, useReady } from "../../store";
@@ -10,8 +11,8 @@ export function Crises() {
   const m = useMemory();
   const ready = useReady();
   return (
+    <><Masthead id="crisis-room" title="Crisis Room" line="Four chairs, one table, and everybody's been told something the others haven't." />
     <div className="crises">
-      <h1>Crisis Room</h1>
       {error && <p className="trouble" role="alert">{error}</p>}
       <ul className="doors">{crises ? crises.map((c) => {
         const open = ready ? m.crises[c.id] : undefined;
@@ -24,6 +25,6 @@ export function Crises() {
             <div className="doorplate"><div><h2>{c.title}</h2><p>{c.line}</p>{best && !going && <p><b>Best {best.score}. {new Set(done.map((x) => x.seat)).size} of {c.seats.length} seats</b></p>}</div><span className="chunky">{going ? "Carry on" : "Play"}</span></div>
           </Go></li>);
       }) : [0, 1].map((i) => <li key={i}><span className="bone" /></li>)}</ul>
-    </div>
+    </div></>
   );
 }
